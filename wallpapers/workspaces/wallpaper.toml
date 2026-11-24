@@ -1,0 +1,11 @@
+title = "Omonia, a workspace at a time"
+author = "museslabs"
+summary = "A street of Athens, painted after Tsarouchis, pans to a new shop front every time you switch workspaces."
+description = """
+Every workspace is another shop front, straight on: the Café NEON, a pharmacy, a barber, a hotel, a taverna and a cinema. It follows the real sun: by day the balconies and the awnings throw their shadows across the walls, and at dusk the shops light up and the café fills with people.
+
+The workspace comes from a command in inputs.toml, with one for Hyprland, Sway, niri, AeroSpace and yabai. Keep the one for your window manager.
+"""
+tags = ["art", "athens", "workspaces"]
+license = "GPL-3.0-or-later"
+added = 2026-11-24

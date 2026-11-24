@@ -1,0 +1,36 @@
+# A street of Omonia, painted after Yannis Tsarouchis and his Café Neon: the
+# fronts of six buildings, straight on, their doors and windows a grid of
+# rectangles. Switch workspaces and the street slides to the next front: the
+# Café NEON, a pharmacy, a barber, a hotel, a taverna, and a cinema.
+#
+# The light follows the real sun. By day the openings are dark and the
+# balconies and awnings throw their shadows on the walls, moving with the
+# sun. At dusk the shops light up, the globe lamps glow, and people sit at
+# the tables inside. Set your [location] for the sun to keep your hours.
+#
+# The workspace comes from a command. inputs.toml has one for Hyprland, Sway,
+# niri, AeroSpace, and yabai. Turn yours on first:
+#
+#   phonto settings workspaces edit
+#   phonto pinakothiki:workspaces
+
+name = "Workspaces"
+fps = 60
+common = "common.glsl"
+
+# The view: the workspace that it shows, eased toward the one that the
+# command gives (see camera.glsl).
+[[buffer]]
+name = "camera"
+shader = "camera.glsl"
+size = [1, 1]
+format = "rgba32f"
+channels = [{ buffer = "camera", filter = "nearest" }]
+
+[image]
+shader = "image.glsl"
+channels = [{ buffer = "camera", filter = "nearest" }]
+
+# Workspace 1 until the command gives a number.
+[inputs]
+workspace = 1.0

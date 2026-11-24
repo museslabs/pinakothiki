@@ -1,0 +1,39 @@
+# The command of the workspaces: one for each window manager, in this order.
+# phonto never turns one on by itself. Pick yours: --pick 1 is Hyprland, 2 Sway,
+# 3 niri, 4 AeroSpace and 5 yabai.
+#
+#   phonto settings workspaces set-input workspace --suggested --pick 1
+#   phonto settings workspaces edit
+#
+# It prints the number of the workspace that you are on. phonto runs it five
+# times each second, so the view moves soon after you switch.
+
+# Hyprland
+[[input]]
+name = "workspace"
+command = "hyprctl activeworkspace -j | jq .id"
+every = 0.2
+
+# Sway
+[[input]]
+name = "workspace"
+command = "swaymsg -t get_workspaces | jq '.[] | select(.focused).num'"
+every = 0.2
+
+# niri
+[[input]]
+name = "workspace"
+command = "niri msg -j workspaces | jq '.[] | select(.is_focused).idx'"
+every = 0.2
+
+# AeroSpace on macOS, with numbered workspaces
+[[input]]
+name = "workspace"
+command = "aerospace list-workspaces --focused"
+every = 0.2
+
+# yabai on macOS
+[[input]]
+name = "workspace"
+command = "yabai -m query --spaces --space | jq .index"
+every = 0.2
