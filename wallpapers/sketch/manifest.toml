@@ -1,0 +1,41 @@
+# A whiteboard on your desktop, for sketches and diagrams, in a hand-drawn
+# style: a pen, lines, arrows, rectangles, diamonds, and ellipses, with
+# hachure or solid fills. The toolbar at the top picks the tool, the color,
+# the stroke width, and the fill, and has undo and clear.
+#
+# Drag to draw. Hold Shift for a square, a circle, or a straight line at a
+# step of 15 degrees. After a click on the wallpaper, the keys pick tools as
+# in Excalidraw: P pen, L line, A arrow, R rectangle, D diamond, O ellipse,
+# E eraser, F fill, and Z undo. 1 to 7 pick the tools in order.
+#
+#   phonto pinakothiki:sketch
+
+name = "Sketch"
+fps = 60
+common = "common.glsl"
+
+# The tool, and what the pointer draws in this frame (see state.glsl).
+[[buffer]]
+name = "state"
+shader = "state.glsl"
+size = [4, 1]
+format = "rgba32f"
+channels = [{ buffer = "state", filter = "nearest" }, { keyboard = true }]
+
+# The page as it was before the last thing drawn, for undo.
+[[buffer]]
+name = "before"
+shader = "before.glsl"
+format = "rgba8"
+channels = [{ buffer = "page", filter = "nearest" }, { buffer = "before", filter = "nearest" }, { buffer = "state", filter = "nearest" }]
+
+# The drawing. Each frame adds what was drawn in it.
+[[buffer]]
+name = "page"
+shader = "page.glsl"
+format = "rgba8"
+channels = [{ buffer = "page", filter = "nearest" }, { buffer = "state", filter = "nearest" }, { buffer = "before", filter = "nearest" }]
+
+[image]
+shader = "image.glsl"
+channels = [{ buffer = "page", filter = "nearest" }, { buffer = "state", filter = "nearest" }]

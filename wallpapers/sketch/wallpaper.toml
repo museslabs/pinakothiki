@@ -1,0 +1,14 @@
+title = "A whiteboard"
+author = "museslabs"
+summary = "Sketch boxes, arrows and diagrams in a hand-drawn style, right on your desktop."
+description = """
+Pick a pen, a line, an arrow, a rectangle, a diamond or an ellipse at the top, with a color, a stroke width and a fill, and drag. Hold Shift for squares, circles and straight lines.
+
+Once you've clicked it, the keys switch tools like in Excalidraw: R for a rectangle, A for an arrow, O for an ellipse, and Z to undo. In dark mode the board turns dark and the black ink turns white.
+"""
+tags = ["drawing", "tools", "pointer"]
+license = "GPL-3.0-or-later"
+added = 2026-11-24
+
+[preview]
+hint = "pick a tool at the top, then drag"
