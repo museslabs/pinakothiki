@@ -1,0 +1,14 @@
+title = "The Muses Labs lyre"
+author = "museslabs"
+summary = "Three strings play along with whatever your computer plays, and write its chords on a staff."
+description = """
+The left string follows the bass, the middle one the mids and the right one the treble. Each pluck makes a string ring and glow, and writes the chord that's playing on the staff.
+
+It takes the paper colors of museslabs.org by day and its dark colors by night. THEME at the top of common.glsl makes it follow the dark mode of your desktop, or the sun, instead.
+"""
+tags = ["music", "audio", "museslabs"]
+license = "GPL-3.0-or-later"
+added = 2026-11-24
+
+[preview]
+defines = { THEME = "3" }
