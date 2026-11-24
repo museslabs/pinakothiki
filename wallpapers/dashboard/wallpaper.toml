@@ -1,0 +1,13 @@
+title = "The dashboard of your laptop"
+author = "museslabs"
+summary = "A car's instrument cluster for your laptop: the load, the memory, the heat and the battery, with the laptop itself in the middle."
+description = """
+The left dial is the processor and the right one the memory, with the temperature and the battery under them. In the middle you see the laptop through its keyboard: the processor glows from blue to red as it works harder, the fans spin up, the memory chips light up as they fill, and the battery cells hold the charge. Its screen draws the load of the last minute.
+
+The drive mode follows the load from ECO to SPORT+, and the whole dashboard takes its color. Give it more load than it has cores and the needle bounces off the limiter.
+
+The numbers come from the commands in inputs.toml. Without them it plays a demo drive.
+"""
+tags = ["system", "monitor", "car"]
+license = "GPL-3.0-or-later"
+added = 2026-11-24

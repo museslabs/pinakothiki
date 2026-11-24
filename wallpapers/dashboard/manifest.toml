@@ -1,0 +1,59 @@
+# The instrument cluster of a car, for your laptop. The left dial is the
+# processor and the right one the memory, with the temperature and the battery
+# in the gaps under them. In the middle sits the laptop itself, seen through
+# its keyboard: the processor glows from blue to red as it works harder, the
+# fans spin up, the memory chips light up as they fill, and the battery cells
+# show the charge. Its screen draws the last minute of the processor. The
+# drive mode follows the load, from ECO to SPORT+, and so does the color of
+# the whole cluster.
+#
+# The values come from the commands in inputs.toml, which phonto runs only
+# once you turn them on: `phonto settings dashboard edit`. Without them the
+# dashboard plays a demo drive. With --span, it stands on the display nearest
+# the middle of the desktop.
+#
+#   phonto pinakothiki:dashboard
+
+name = "Dashboard"
+fps = 30
+common = "common.glsl"
+
+# The needles, and the readings, eased (see state.glsl).
+[[buffer]]
+name = "state"
+shader = "state.glsl"
+size = [6, 1]
+format = "rgba32f"
+channels = [{ buffer = "state", filter = "nearest" }]
+
+# The load of the last minute, for the laptop's screen (see history.glsl).
+[[buffer]]
+name = "history"
+shader = "history.glsl"
+size = [120, 1]
+format = "rgba32f"
+channels = [{ buffer = "history", filter = "nearest" }, { buffer = "state", filter = "nearest" }]
+
+# The lettering that doesn't change, drawn once (see lettering.glsl).
+[[buffer]]
+name = "lettering"
+shader = "lettering.glsl"
+once = true
+format = "rgba8"
+channels = [{ texture = "labels.png", filter = "mipmap", wrap = "clamp" }]
+
+[image]
+shader = "image.glsl"
+channels = [
+    { texture = "labels.png", filter = "mipmap", wrap = "clamp" },
+    { buffer = "lettering", filter = "nearest" },
+    { buffer = "state", filter = "nearest" },
+    { buffer = "history", filter = "nearest" },
+]
+
+# The defaults show that no command gave a value yet.
+[inputs]
+load = [0.0, 0.0, 0.0]
+cores = 0.0
+temperature = 0.0
+memory = 0.0

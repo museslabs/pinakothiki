@@ -1,0 +1,35 @@
+# The commands of the dashboard. phonto never turns them on by itself:
+#
+#   phonto settings dashboard                              # what it reads
+#   phonto settings dashboard set-input load --suggested   # one of these on
+#   phonto settings dashboard edit                         # all, in your editor
+#
+# They work on Linux and on macOS. The battery and the clock come from phonto
+# itself.
+
+# The load averages of the last 1, 5, and 15 minutes. The processor dial
+# shows the first for each core.
+[[input]]
+name = "load"
+command = "LC_ALL=C uptime | sed 's/.*load average[s]*: //' | tr -d ','"
+every = 2
+
+# The number of processor cores.
+[[input]]
+name = "cores"
+command = "getconf _NPROCESSORS_ONLN"
+every = 3600
+
+# The memory in use, in percent. On Linux, the caches that the system can
+# take back don't count.
+[[input]]
+name = "memory"
+command = "if [ -r /proc/meminfo ]; then awk '/^MemTotal:/ { total = $2 } /^MemAvailable:/ { available = $2; found = 1 } END { if (total > 0 && found) print 100 * (1 - available / total); else print -1 }' /proc/meminfo; elif command -v memory_pressure >/dev/null 2>&1; then LC_ALL=C memory_pressure | awk '/free percentage/ { print 100 - $5; found = 1 } END { if (!found) print -1 }'; else echo -1; fi"
+every = 5
+
+# The hottest processor sensor, in degrees, on Linux. Without one it gives 0,
+# and the dashboard shows --.
+[[input]]
+name = "temperature"
+command = "{ found=0; for sensor in /sys/class/hwmon/hwmon*; do case \"$(cat \"$sensor/name\" 2>/dev/null)\" in coretemp|k10temp|zenpower|cpu_thermal) for reading in \"$sensor\"/temp*_input; do if [ -r \"$reading\" ]; then cat \"$reading\"; found=1; fi; done ;; esac; done; if [ \"$found\" = 0 ]; then for sensor in /sys/class/thermal/thermal_zone*; do case \"$(cat \"$sensor/type\" 2>/dev/null)\" in *cpu*|*CPU*|x86_pkg_temp) cat \"$sensor/temp\" 2>/dev/null ;; esac; done; fi; } | awk 'BEGIN { hottest = 0 } $1 > hottest { hottest = $1 } END { print hottest / 1000 }'"
+every = 5
