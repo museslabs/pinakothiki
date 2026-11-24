@@ -1,0 +1,129 @@
+---
+// A wallpaper's page: it running live, how to run it, what it reads, and where it came
+// from. Pagefind indexes these pages, and only these, for the search on the home page.
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Preview from '../../components/Preview.astro';
+import Command from '../../components/Command.astro';
+import { previewImage } from '../../lib/images';
+import { FEATURES, REPO, wallpapers, type Wallpaper } from '../../lib/wallpapers';
+
+export function getStaticPaths() {
+  return wallpapers().map((w) => ({ params: { id: w.id }, props: { w } }));
+}
+
+interface Props {
+  w: Wallpaper;
+}
+
+const { w } = Astro.props;
+const image = previewImage(w.id);
+const og = await getImage({ src: image, width: 1200, format: 'jpeg' });
+const thumb = await getImage({ src: image, width: 480, format: 'webp' });
+const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
+const date = new Date(`${w.added}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const folder = `${REPO}/tree/main/wallpapers/${w.id}`;
+const facts = 'grid grid-cols-[minmax(0,9ch)_minmax(0,1fr)] gap-x-4 gap-y-2.5 font-mono text-[13px]';
+const dt = 'text-ink-3';
+const dd = 'text-ink-2';
+const chip = 'inline-block rounded-full bg-paper-2 px-2.5 py-0.5 font-mono text-[12px] text-ink-2 no-underline inset-ring-hairline inset-ring-rule hover:text-terra-ink';
+---
+
+<Base title={`${w.title} · Pinakothiki`} description={w.summary} ogImage={{ src: og.src, alt: `${w.title}, a phonto wallpaper` }}>
+  <article class="page-wrap pt-12 pb-24 max-[760px]:pt-8" data-pagefind-body>
+    <p class="font-mono text-[13px] text-ink-3" data-pagefind-ignore><a class="text-ink-3 no-underline hover:text-terra-ink" href="/">gallery</a><span class="mx-2 text-rule-2" aria-hidden="true">/</span>{w.id}</p>
+    <h1 class="mt-3 text-[clamp(28px,3.4vw,40px)] leading-[1.15] font-normal tracking-[-0.015em]" data-pagefind-meta="title">{w.title}</h1>
+    <p class="mt-3 flex flex-wrap items-center gap-x-2 text-[15px] text-ink-3">
+      by
+      <a class="inline-flex items-center gap-1.5 text-ink-2" href={`https://github.com/${w.author}`} target="_blank" rel="noopener">
+        <img class="size-5 rounded-full bg-paper-2 outline outline-img-outline -outline-offset-1" src={`https://github.com/${w.author}.png?size=40`} alt="" width="20" height="20" loading="lazy" />{w.author}
+      </a>
+      <span aria-hidden="true">·</span>
+      <span>added {date}</span>
+    </p>
+    <p class="mt-5 max-w-[62ch] text-[19px] leading-[1.5] text-pretty text-ink-2">{w.summary}</p>
+    {/* For the search: the card's image, and the filters, as empty markers so the words
+        on the page stay searchable as they are. */}
+    <span data-pagefind-meta={`image:${thumb.src}`}></span>
+    <span data-pagefind-filter={`author:${w.author}`}></span>
+    {w.tags.map((t) => <span data-pagefind-filter={`tag:${t}`}></span>)}
+    {w.features.map((f) => <span data-pagefind-filter={`reacts:${f}`}></span>)}
+
+    <div class="mt-9" data-pagefind-ignore>
+      <Preview w={w} />
+    </div>
+
+    <div class="mt-12 grid grid-cols-[minmax(0,7fr)_minmax(0,4fr)] gap-16 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:gap-12">
+      <div>
+        <div data-pagefind-ignore>
+        <h2 class="text-[22px] font-[420] tracking-[-0.01em]">Run it</h2>
+        <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">Try it straight from the gallery: phonto downloads it to a temporary folder and runs it. Install it to keep it, and it runs without the network from then on.</p>
+        <Command class="mt-5" name={`Run ${w.id} with`} options={[
+          { label: 'try', cmd: `phonto pinakothiki:${w.id}` },
+          { label: 'keep', cmd: `phonto install ${w.id}` },
+          { label: 'remove', cmd: `phonto uninstall ${w.id}` },
+        ]} />
+
+        </div>
+        {w.inputs && (
+          <>
+            <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">Its commands</h2>
+            <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">It reads {w.inputNames.map((n, i) => <>{i > 0 && (i === w.inputNames.length - 1 ? ' and ' : ', ')}<code class="font-mono text-[14px]">{n}</code></>)} from commands on your computer. It comes with commands for them, and phonto never turns one on by itself: <code class="font-mono text-[14px]">phonto settings</code> shows them, and turns on the ones you pick. Without them it still runs, on its defaults.</p>
+            <Command class="mt-5" name={`Set the commands of ${w.id} with`} options={[
+              { label: 'edit', cmd: `phonto settings ${w.id} edit` },
+              { label: 'see', cmd: `phonto settings ${w.id}` },
+              { label: 'one', cmd: `phonto settings ${w.id} set-input ${w.inputNames[0]} --suggested` },
+            ]} />
+            <details data-pagefind-ignore class="group mt-4 rounded-md bg-paper-2 inset-ring-hairline inset-ring-rule">
+              <summary class="cursor-pointer px-4 py-3 font-mono text-[13px] text-ink-2 marker:text-ink-3 hover:text-ink">inputs.toml</summary>
+              <pre class="overflow-x-auto border-t-hairline border-rule px-4 py-3.5 font-mono text-[13px] leading-[1.6] text-ink-2"><code>{w.inputsText}</code></pre>
+            </details>
+          </>
+        )}
+
+        {w.actionNames.length > 0 && (
+          <>
+            <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">Its actions</h2>
+            <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">A click on it runs {w.actionNames.length === 1 ? 'its action' : `one of its ${w.actionNames.length} actions`}, {w.actionNames.length > 4
+              ? <>from <code class="font-mono text-[14px]">{w.actionNames[0]}</code> to <code class="font-mono text-[14px]">{w.actionNames[w.actionNames.length - 1]}</code></>
+              : w.actionNames.map((n, i) => <>{i > 0 && (i === w.actionNames.length - 1 ? ' and ' : ', ')}<code class="font-mono text-[14px]">{n}</code></>)}. Give each a label and a command:</p>
+            <Command class="mt-5" name={`Set the actions of ${w.id} with`} options={[
+              { label: 'one', cmd: `phonto settings ${w.id} set-action ${w.actionNames[0]} --label Firefox --command firefox` },
+              { label: 'edit', cmd: `phonto settings ${w.id} edit` },
+            ]} />
+          </>
+        )}
+
+        {w.description.length > 0 && (
+          <>
+            <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">About it</h2>
+            <div class="mt-3 max-w-[62ch] space-y-4 text-pretty text-ink-2">
+              {w.description.map((p) => <p>{p}</p>)}
+            </div>
+          </>
+        )}
+      </div>
+
+      <aside class="max-[900px]:border-t-hairline max-[900px]:border-rule max-[900px]:pt-10">
+        <dl class={facts}>
+          <dt class={dt}>reacts to</dt>
+          <dd class={dd}>{w.features.length ? w.features.map((f) => FEATURES[f]).join(', ') : 'nothing: it plays on its own'}</dd>
+          <dt class={dt}>tags</dt>
+          <dd class="flex flex-wrap gap-1.5">{w.tags.map((t) => <><a class={chip} href={`/?q=${encodeURIComponent(t)}`}>{t}</a>{' '}</>)}</dd>
+          <dt class={dt}>license</dt>
+          <dd class={dd}><a href={`https://spdx.org/licenses/${w.license}.html`} target="_blank" rel="noopener">{w.license}</a></dd>
+          <dt class={dt}>size</dt>
+          <dd class={dd}>{kb(w.size)}, {w.files.length} {w.files.length === 1 ? 'file' : 'files'}</dd>
+          <dt class={dt}>runs</dt>
+          <dd class={dd}>{w.run ? `${w.run}, one file` : 'a pack, with manifest.toml'}</dd>
+          <dt class={dt}>version</dt>
+          <dd class={dd}>{w.version}</dd>
+          <dt class={dt}>files</dt>
+          <dd class={dd}><a href={folder} target="_blank" rel="noopener">on GitHub</a></dd>
+          {w.source && <dt class={dt}>from</dt>}
+          {w.source && <dd class={dd}><a class="break-all" href={w.source} target="_blank" rel="noopener">{w.source.replace(/^https:\/\/(www\.)?/, '')}</a></dd>}
+        </dl>
+      </aside>
+    </div>
+  </article>
+</Base>

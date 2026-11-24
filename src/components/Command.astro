@@ -1,0 +1,91 @@
+---
+// The install well of museslabs.org: a command in a tinted well, under a bar with its
+// choices on the left (try it, keep it) and the copy button on the right.
+interface Props {
+  /** What the choices are for, for screen readers: "Run koi with". */
+  name: string;
+  options: { label: string; cmd: string }[];
+  class?: string;
+}
+
+const { name, options, class: className } = Astro.props;
+const first = options[0].cmd;
+// The command sits in a tinted well, under a bar with the choices on the left
+// and the copy button on the right. It stays on one line and scrolls sideways when it's
+// longer than the well. Under 640px the well runs to the screen edges between two
+// hairlines, like the plates, and its contents sit on the page gutter (--well-x).
+---
+
+<div class:list={[className, "rounded-md bg-paper-2 inset-ring-hairline inset-ring-rule [--well-x:--spacing(4)] has-[[data-cmd-scroll]:focus-visible]:outline-2 has-[[data-cmd-scroll]:focus-visible]:-outline-offset-2 has-[[data-cmd-scroll]:focus-visible]:outline-ink-2 max-[640px]:bleed max-[640px]:rounded-none max-[640px]:border-y-hairline max-[640px]:border-rule max-[640px]:inset-ring-0 max-[640px]:[--well-x:var(--gutter)]"]} data-install>
+  {/* The buttons' 9px and 8.5px padding take the bar's sides back to --well-x, so the
+      first name sits over the $ below and the copy icon over the command's end. */}
+  <div class="flex items-center justify-between gap-3 border-b-hairline border-rule py-2 pr-[calc(var(--well-x)-8px)] pl-[calc(var(--well-x)-9px)]">
+    <div class="flex flex-wrap gap-0.5" role="group" aria-label={name}>
+      {options.map((o, i) => <button class="relative cursor-pointer rounded-sm px-2.25 py-1.25 font-mono text-[12.5px] text-ink-2 transition-[color,background-color,box-shadow] before:absolute before:-inset-x-px before:-inset-y-1.5 hover:text-ink pointer-coarse:before:-inset-y-[7px] aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-raised" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-cmd={o.cmd}>{o.label}</button>)}
+    </div>
+    {/* A bare copy icon; hovering puts it in a 30px circle. Copying cross-fades it into a
+        tick and opens a 0fr→1fr column for "Copied", so the button grows leftward into a
+        pill and the tick rides its left edge; it closes again a little faster. */}
+    <button class="group relative inline-flex h-7.5 flex-none cursor-pointer items-center rounded-full px-[8.5px] font-mono text-[12.5px] text-ink-2 transition-[color,background-color,box-shadow] before:absolute before:-inset-1.25 hover:bg-card hover:text-ink hover:shadow-raised data-copied:bg-card data-copied:text-terra-ink data-copied:shadow-raised pointer-coarse:before:-inset-[7px]" type="button" data-copy={first} aria-label="Copy command">
+      <span class="grid size-[13px] *:col-start-1 *:row-start-1 *:size-full *:transition-[scale,opacity,filter] *:duration-200 *:ease-[cubic-bezier(0.25,0.1,0,1)] group-data-copied:*:duration-300 motion-reduce:*:transition-none">
+        <svg class="group-data-copied:scale-30 group-data-copied:opacity-0 group-data-copied:blur-[3px]" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5"/></svg>
+        <svg class="scale-30 opacity-0 blur-[3px] group-data-copied:scale-100 group-data-copied:opacity-100 group-data-copied:blur-[0px]" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>
+      </span>
+      <span class="grid grid-cols-[0fr] transition-[grid-template-columns] duration-200 ease-in-out group-data-copied:grid-cols-[1fr] group-data-copied:duration-250 motion-reduce:transition-none" aria-hidden="true">
+        <span class="min-w-0 overflow-hidden"><span class="block ps-1.5 pe-0.5 whitespace-nowrap opacity-0 transition-opacity duration-100 group-data-copied:opacity-100 group-data-copied:delay-50 group-data-copied:duration-200 motion-reduce:transition-none">Copied</span></span>
+      </span>
+    </button>
+  </div>
+  {/* The height is fixed at one line plus padding, so a scrollbar sits in the bottom
+      padding instead of growing the well. The edge with more command past it fades.
+      A swipe that hits the end stops there rather than carrying on to the page. Its focus
+      ring is drawn on the well, inside the edge, since the mask would hide its own. */}
+  <div class="h-[calc(14px*1.6+28px)] overflow-x-auto overflow-y-hidden overscroll-x-contain focus-visible:outline-none [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-l,0px),#000_calc(100%-var(--fade-r,0px)),transparent)] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-ink/20 [&::-webkit-scrollbar-thumb]:bg-clip-padding [&::-webkit-scrollbar-track]:mx-3" data-cmd-scroll>
+    <code class="block w-max px-(--well-x) py-3.5 font-mono text-[14px] leading-[1.6] whitespace-pre text-ink"><span class="me-2 text-terra-ink select-none" aria-hidden="true">$</span><span data-cmd-text>{first}</span></code>
+  </div>
+</div>
+
+<script>
+  // Switch command; copy with a 1.5s confirmation.
+  document.querySelectorAll<HTMLElement>('[data-install]').forEach((box) => {
+    const alts = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')];
+    const scroller = box.querySelector<HTMLElement>('[data-cmd-scroll]')!;
+    const text = box.querySelector('[data-cmd-text]')!;
+    const copy = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    // Each edge fades by as much of the command as is hidden past it, up to 24px,
+    // so the fades grow in as it scrolls rather than popping on. A command longer than the
+    // well takes a tab stop, as Safari won't make a scroller focusable on its own.
+    const fade = () => {
+      const rest = scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft;
+      scroller.style.setProperty('--fade-l', `${Math.min(24, scroller.scrollLeft)}px`);
+      scroller.style.setProperty('--fade-r', `${Math.min(24, Math.max(0, rest))}px`);
+      if (scroller.scrollWidth > scroller.clientWidth) scroller.tabIndex = 0;
+      else scroller.removeAttribute('tabindex');
+    };
+    scroller.addEventListener('scroll', fade, { passive: true });
+    new ResizeObserver(fade).observe(scroller);
+    // The mono arriving changes the command's width without resizing the well.
+    document.fonts.ready.then(fade);
+
+    alts.forEach((alt) => alt.addEventListener('click', () => {
+      alts.forEach((b) => b.setAttribute('aria-pressed', String(b === alt)));
+      text.textContent = alt.dataset.cmd!;
+      copy.dataset.copy = alt.dataset.cmd!;
+      scroller.scrollLeft = 0;
+      fade();
+    }));
+
+    copy.addEventListener('click', () => {
+      navigator.clipboard?.writeText(copy.dataset.copy!).catch(() => { /* insecure contexts may block; still confirm */ });
+      copy.setAttribute('data-copied', '');
+      copy.setAttribute('aria-label', 'Copied');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        copy.removeAttribute('data-copied');
+        copy.setAttribute('aria-label', 'Copy command');
+      }, 1500);
+    });
+  });
+</script>

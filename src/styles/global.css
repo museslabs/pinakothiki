@@ -1,0 +1,219 @@
+/* Tokens, the dark remap, base elements and the variants and utilities shared across
+   components. Components style themselves with utilities. */
+
+@import "tailwindcss";
+
+/* Dark applies on a dark system unless light was picked with the header toggle, and
+   whenever dark was picked (the <head> script in Base.astro sets data-theme). It also
+   matches the root element itself, so the token remap below can use it. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) { @slot; }
+  }
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+}
+/* Hover only with a mouse or trackpad, so a tap never leaves a hover state stuck on.
+   Touch gets the same look while the finger is down instead: preflight turns the tap
+   highlight off, so this is the only press feedback a tap gets. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { @slot; }
+  }
+  @media (hover: none), (pointer: coarse) {
+    &:active { @slot; }
+  }
+}
+/* The hero rise plays once per session; the <head> script in Base.astro sets
+   data-intro-seen on later loads. The tokens and variants are the Muses site's, so the two
+   sites read as one family. */
+@custom-variant intro (:root:not([data-intro-seen]) &);
+/* The header drops back in on a page opened from a link clicked with it scrolled away.
+   The <head> script in Base.astro sets data-header-in. */
+@custom-variant header-in (:root[data-header-in] &);
+
+/* Docs prose: markdown's bare elements, styled by utilities on the wrapper in Docs.astro,
+   like typography's prose-* modifiers without its default look. Each matches inside the
+   wrapper but outside a .not-prose plate, and adds nothing to the wrapper class's
+   specificity, so a plate's utilities and the classes docs-plugin.ts writes onto tables
+   and code wells win. Spacing is split so no two of them set the same margin: flow is
+   the gap between blocks, except headings and the block right under one; under-heading
+   is that block, an h3 straight under an h2 included; above-h3 is the gap over any other
+   h3. An h2 sets its own. */
+@custom-variant prose-flow (& > :where(* + *):not(:where(h2, h3, h2 + *, h3 + *)));
+@custom-variant prose-under-heading (& > :where(h2, h3) + :where(:not(h2)));
+@custom-variant prose-above-h3 (& > :where(h3):not(:where(h2, h3) + *));
+@custom-variant prose-h2 (& :where(h2):not(:where(.not-prose *)));
+@custom-variant prose-h3 (& :where(h3):not(:where(.not-prose *)));
+@custom-variant prose-strong (& :where(strong, b):not(:where(.not-prose *)));
+@custom-variant prose-em (& :where(em):not(:where(.not-prose *)));
+@custom-variant prose-aside (& > :where(aside));
+@custom-variant prose-blockquote (& > :where(blockquote));
+@custom-variant prose-lists (& :where(ul, ol):not(:where(.not-prose *)));
+@custom-variant prose-ul (& :where(ul):not(:where(.not-prose *)));
+@custom-variant prose-ol (& :where(ol):not(:where(.not-prose *)));
+@custom-variant prose-li (& :where(li):not(:where(.not-prose *)));
+@custom-variant prose-code (& :where(:not(pre) > code):not(:where(.not-prose *)));
+@custom-variant prose-kbd (& :where(kbd):not(:where(.not-prose *)));
+
+/* Only the site's own colors, faces and sizes exist: Tailwind's palette, fonts and type
+   scale are cleared. Translucent fills derive from the tokens (`bg-card/62`). */
+@theme static {
+  --color-*: initial;
+  --color-paper: oklch(0.965 0.012 85);
+  --color-paper-2: oklch(0.935 0.016 82);
+  --color-card: oklch(0.982 0.008 85);
+  --color-ink: oklch(0.23 0.018 55);
+  --color-ink-2: oklch(0.4 0.02 55);
+  --color-ink-3: oklch(0.5 0.02 55);
+  --color-rule: oklch(from var(--color-ink) l c h / 0.14);
+  --color-rule-2: oklch(from var(--color-ink) l c h / 0.24);
+  --color-terra: oklch(0.6 0.15 40);
+  --color-terra-ink: oklch(0.5 0.14 38);
+  --color-terra-tint: oklch(0.91 0.045 55);
+  --color-on-terra: oklch(0.99 0.005 85);
+  /* The code wells' other accents (highlight.ts): ink-blue names and plum literals. Each
+     sits at terra-ink's lightness, so it reads at the same contrast on paper-2, with less
+     chroma, so terracotta stays the lead. */
+  --color-code-name: oklch(0.5 0.075 255);
+  --color-code-literal: oklch(0.5 0.1 330);
+  --color-term: oklch(0.2 0.015 55);
+  --color-img-outline: oklch(0 0 0 / 0.1);
+
+  /* Depth for raised surfaces: a 1px ring standing in for the border, a crisp layer just
+     under the edge, a soft one for lift. All ink, so the shadow stays warm. Dark collapses
+     each stack to the ring. */
+  --elevation-raised:
+    0 0 0 1px oklch(from var(--color-ink) l c h / 0.09),
+    0 1px 3px oklch(from var(--color-ink) l c h / 0.06),
+    0 4px 10px -4px oklch(from var(--color-ink) l c h / 0.07);
+  --elevation-raised-hover:
+    0 0 0 1px oklch(from var(--color-ink) l c h / 0.14),
+    0 1px 3px oklch(from var(--color-ink) l c h / 0.09),
+    0 4px 10px -4px oklch(from var(--color-ink) l c h / 0.1);
+  --elevation-floating:
+    0 0 0 1px oklch(from var(--color-ink) l c h / 0.1),
+    0 2px 4px -1px oklch(from var(--color-ink) l c h / 0.06),
+    0 8px 20px -8px oklch(from var(--color-ink) l c h / 0.22);
+}
+
+@theme {
+  /* `shadow-raised`, `shadow-raised-hover`, `shadow-floating`. Utilities copy @theme shadow
+     values in at build time, so these point at the stacks above, which dark redefines. */
+  --shadow-*: initial;
+  --shadow-raised: var(--elevation-raised);
+  --shadow-raised-hover: var(--elevation-raised-hover);
+  --shadow-floating: var(--elevation-floating);
+
+  --font-*: initial;
+  --font-serif: var(--font-literata);
+  --font-mono: var(--font-dm-mono);
+  --default-font-family: var(--font-serif);
+  --text-*: initial;
+
+  /* `border-hairline`, `border-t-hairline`, `ring-hairline`: 1px, or 0.5px on 2x screens. */
+  --border-width-hairline: 1px;
+  --ring-width-hairline: var(--border-width-hairline);
+
+  /* Every hover and state change is 150ms ease-out, so `transition-[…]` needs nothing else. */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
+
+  /* --d is the row's place in the stagger, set inline. */
+  --animate-rise: rise 640ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--d, 0) * 70ms) both;
+  --animate-click-ping: click-ping 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  --animate-click-fade: click-fade 200ms ease forwards;
+  /* The header's own height, at the duration and curve of an entry's running head. */
+  --animate-drop-in: drop-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  @keyframes click-ping {
+    from { transform: scale(0.5); opacity: 1; }
+    to { transform: scale(1.5); opacity: 0; }
+  }
+  @keyframes click-fade {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes drop-in {
+    from { opacity: 0; transform: translateY(-100%); }
+  }
+}
+
+@layer base {
+  /* Dark: the same roles, remapped. Surfaces take the dark end of the warm ramp (hue 55)
+     and text the light end (hue 85). Text steps are set by APCA rather than mirrored, since
+     light-on-dark needs a wider gap: ink Lc 93, ink-2 80, ink-3 66, terra-ink 65 on paper.
+     The terracotta fill stays put, so text on it reads the same in both. */
+  :root {
+    color-scheme: light;
+    @variant dark {
+      --color-paper: oklch(0.2 0.012 55);
+      --color-paper-2: oklch(0.17 0.012 55);
+      --color-card: oklch(0.235 0.012 55);
+      --color-ink: oklch(0.94 0.012 85);
+      --color-ink-2: oklch(0.87 0.014 85);
+      --color-ink-3: oklch(0.8 0.014 85);
+      --color-terra-ink: oklch(0.8 0.1 40);
+      --color-terra-tint: oklch(0.37 0.065 45);
+      --color-code-name: oklch(0.8 0.05 255);
+      --color-code-literal: oklch(0.8 0.08 330);
+      --color-term: oklch(0.13 0.012 55);
+      --color-img-outline: oklch(1 0 0 / 0.1);
+      /* Shadows don't show on dark surfaces, so each stack is just its ring. */
+      --elevation-raised: 0 0 0 1px oklch(from var(--color-ink) l c h / 0.1);
+      --elevation-raised-hover: 0 0 0 1px oklch(from var(--color-ink) l c h / 0.17);
+      --elevation-floating: 0 0 0 1px oklch(from var(--color-ink) l c h / 0.12);
+      color-scheme: dark;
+    }
+  }
+  @media (min-resolution: 2dppx) {
+    :root { --border-width-hairline: 0.5px; }
+  }
+
+  /* The scrollbar's room is kept on every page, so a page too short to scroll (the blog index
+     with one post) centres its column where the others do. Overlay scrollbars take none. */
+  html { text-size-adjust: 100%; background-color: var(--color-paper); scrollbar-gutter: stable; }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-optical-sizing: auto;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+  }
+  ::selection { background-color: var(--color-terra-tint); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-ink-2); outline-offset: 3px; border-radius: 3px; }
+  a, button, label { touch-action: manipulation; }
+  /* A long press on a control shouldn't select its label or open the callout. */
+  button, label { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  a {
+    text-decoration-line: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-rule-2);
+    transition: text-decoration-color 150ms ease-out, color 150ms ease-out;
+    @variant hover { text-decoration-color: currentColor; }
+  }
+}
+
+/* The page column. Named page-wrap so it doesn't read as one of Tailwind's wrap-* utilities.
+   The page runs under the notch in landscape (viewport-fit=cover), so the gutter grows to
+   clear it. */
+@utility page-wrap {
+  --gutter: 32px;
+  --gutter-l: max(var(--gutter), env(safe-area-inset-left));
+  --gutter-r: max(var(--gutter), env(safe-area-inset-right));
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--gutter-l) var(--gutter-r);
+  @media (width < 640px) { --gutter: 18px; }
+}
+
+/* Runs a block inside page-wrap out over its gutters to the screen edges. */
+@utility bleed {
+  margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r));
+}

@@ -1,0 +1,29 @@
+---
+// A wallpaper in the gallery's grid: its preview, its name and who made it, and what it
+// reacts to. The search on the home page shows and hides cards by their data-* fields.
+import { Image } from 'astro:assets';
+import { previewImage } from '../lib/images';
+import { FEATURES, type Wallpaper } from '../lib/wallpapers';
+
+interface Props {
+  w: Wallpaper;
+  /** Its place in the grid, for the first visit's rise. */
+  i: number;
+}
+
+const { w, i } = Astro.props;
+const text = [w.title, w.author, w.summary, ...w.tags, ...w.features.map((f) => FEATURES[f])].join(' ').toLowerCase();
+---
+
+<li class="motion-safe:intro:animate-rise" style={`--d:${Math.min(i, 8) + 2}`} data-card data-url={`/w/${w.id}/`} data-features={w.features.join(' ')} data-text={text}>
+  <a class="group block no-underline" href={`/w/${w.id}/`}>
+    <div class="relative overflow-hidden rounded-md bg-term shadow-raised transition-[box-shadow] group-hover:shadow-raised-hover">
+      <Image class="aspect-video w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.025] motion-reduce:transition-none" src={previewImage(w.id)} alt="" widths={[480, 720, 960]} sizes="(min-width: 1200px) 370px, (min-width: 760px) 45vw, 100vw" loading={i < 6 ? 'eager' : 'lazy'} />
+    </div>
+    <div class="mt-3.5 flex items-baseline gap-2">
+      <h2 class="min-w-0 truncate text-[17px] font-medium tracking-[-0.005em] text-ink group-hover:text-terra-ink">{w.title}</h2>
+      <span class="ms-auto shrink-0 font-mono text-[12px] text-ink-3">{w.author}</span>
+    </div>
+    <p class="mt-1 line-clamp-2 text-[14.5px] leading-[1.5] text-pretty text-ink-3">{w.summary}</p>
+  </a>
+</li>

@@ -1,0 +1,81 @@
+---
+// The page shell of museslabs.org, for the gallery: the same faces, colors, theme toggle
+// and header, so the two sites read as one family.
+import { Font } from 'astro:assets';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The link preview: a wallpaper's page passes its preview. */
+  ogImage?: { src: string; alt: string };
+  notFound?: boolean;
+}
+
+const { title, description, ogImage, notFound } = Astro.props;
+const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {canonical && <link rel="canonical" href={canonical}>}
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="oklch(0.965 0.012 85)" media="(prefers-color-scheme: light)" data-scheme="light">
+  <meta name="theme-color" content="oklch(0.2 0.012 55)" media="(prefers-color-scheme: dark)" data-scheme="dark">
+  <meta name="generator" content={Astro.generator}>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}>
+  {canonical && <meta property="og:url" content={canonical}>}
+  <meta property="og:description" content={description}>
+  {ogImage && <meta property="og:image" content={new URL(ogImage.src, Astro.site)}>}
+  {ogImage && <meta property="og:image:alt" content={ogImage.alt}>}
+  <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <Font cssVariable="--font-literata" preload={[{ subset: 'latin' }, { subset: 'greek' }]} />
+  <Font cssVariable="--font-dm-mono" preload={[{ subset: 'latin' }]} />
+  <script is:inline>
+    // Theme: 'light' or 'dark' once picked with the header toggle, otherwise the system's.
+    // This runs before the first paint, so a picked theme never flashes the other one.
+    window.__setTheme = (choice) => {
+      const picked = choice === 'light' || choice === 'dark';
+      if (picked) document.documentElement.dataset.theme = choice;
+      else delete document.documentElement.dataset.theme;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        m.media = picked ? (m.dataset.scheme === choice ? 'all' : 'not all') : `(prefers-color-scheme: ${m.dataset.scheme})`;
+      });
+      try {
+        if (picked) localStorage.setItem('pinakothiki:theme', choice);
+        else localStorage.removeItem('pinakothiki:theme');
+      } catch {}
+    };
+    let saved = null;
+    try { saved = localStorage.getItem('pinakothiki:theme'); } catch {}
+    window.__setTheme(saved);
+  </script>
+  <script is:inline>
+    // The hero rises once per session; later visits in the same session land settled.
+    try {
+      if (sessionStorage.getItem('pinakothiki:intro')) document.documentElement.setAttribute('data-intro-seen', '');
+      else sessionStorage.setItem('pinakothiki:intro', '1');
+    } catch {}
+    // iOS Safari only applies :active on tap when the page listens for touches.
+    document.addEventListener('touchstart', () => {}, { passive: true });
+  </script>
+</head>
+<body class="flex min-h-dvh flex-col">
+  <a class="sr-only z-30 rounded-sm bg-card px-2.5 py-1.5 font-mono text-[13px] text-ink no-underline shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:start-[max(16px,env(safe-area-inset-left))] focus-visible:top-4" href="#main">skip to content</a>
+  <SiteHeader />
+  <main id="main" class="grow">
+    <slot />
+  </main>
+  <SiteFooter />
+</body>
+</html>

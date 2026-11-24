@@ -1,0 +1,17 @@
+---
+// The footer of museslabs.org: the colophon, over the serif lyre run off the right edge.
+import { REPO } from '../lib/wallpapers';
+
+const heading = 'mb-4.5 text-[26px] font-[420] tracking-[-0.01em]';
+const colophon = 'mb-3.5 max-w-[46ch] text-pretty text-ink-2';
+---
+
+<footer class="relative min-h-[calc(var(--lyre)+40px)] overflow-hidden border-t-hairline border-rule-2 [--lyre:580px] max-[640px]:[--lyre:440px]">
+  <div class="pointer-events-none absolute right-0 -bottom-8 aspect-[181.2/192.7] h-(--lyre) translate-x-[34%] bg-ink/6 mask-[url(/media/museslabs-logo-serif.svg)] mask-no-repeat mask-size-[220.7%_207.5%] mask-position-[50%_48.7%]" aria-hidden="true"></div>
+  <div class="page-wrap relative pt-18 pb-28 max-[900px]:pt-14 max-[900px]:pb-24">
+    <h2 class={heading}>Colophon</h2>
+    <p class={colophon}>Pinakothiki is the gallery of <a href="https://museslabs.org/docs/phonto/" target="_blank" rel="noopener">phonto</a>, by <a href="https://museslabs.org" target="_blank" rel="noopener">Muses</a>, an open-source lab in Greece. The name is Greek for a gallery of paintings, after the hall of them on the Acropolis.</p>
+    <p class={colophon}>Every wallpaper belongs to whoever made it, under the license on its page. The site itself is <a href={REPO} target="_blank" rel="noopener">on GitHub</a>, and so is the way in: <a href="/submit/">a pull request</a>.</p>
+    <p class={colophon}>Set in Literata and DM Mono.</p>
+  </div>
+</footer>

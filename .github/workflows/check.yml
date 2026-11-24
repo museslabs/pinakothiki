@@ -1,0 +1,31 @@
+# Every pull request builds the whole gallery. The build checks every wallpaper
+# (src/lib/wallpapers.ts) and fails with a list of what's wrong, so a broken one
+# can't be merged without someone seeing why.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # pnpm's version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: List the wallpapers it changes
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          {
+            echo "### Wallpapers in this pull request"
+            git diff --name-only "origin/${{ github.base_ref }}" -- wallpapers/ | cut -d/ -f2 | sort -u | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"

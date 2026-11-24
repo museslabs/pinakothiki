@@ -1,0 +1,29 @@
+---
+// One more word in the header: the theme it switches to. Applying and saving the choice
+// lives in the inline <head> script in Base.astro.
+// The words use the same `dark:` variant as the tokens in global.css, so the right one
+// shows before any script runs. Without scripting the toggle can't do anything, so it
+// hides; the system's theme still applies. On touch the hit area stretches past the
+// short word to 44px, like the nav links beside it.
+---
+
+<button class="relative cursor-pointer py-2.5 font-mono text-[13px] text-ink-2 transition-[color] hover:text-terra-ink pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-0.5 noscript:hidden" type="button" data-theme-toggle><span class="sr-only">Switch to </span><span class="dark:hidden">dark</span><span class="hidden dark:inline">light</span></button>
+
+<script>
+  const toggle = document.querySelector('[data-theme-toggle]')!;
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const system = () => (systemDark.matches ? 'dark' : 'light');
+
+  toggle.addEventListener('click', () => {
+    const next = (document.documentElement.dataset.theme ?? system()) === 'dark' ? 'light' : 'dark';
+    // Swap every color at once. Without this, elements with a color transition fade
+    // while everything else snaps.
+    const freeze = document.createElement('style');
+    freeze.textContent = '*, *::before, *::after { transition: none !important; }';
+    document.head.append(freeze);
+    // Landing back on the system's theme means following the system again, so nothing is saved.
+    window.__setTheme(next === system() ? null : next);
+    void getComputedStyle(document.body).color; // apply the new colors while transitions are off
+    setTimeout(() => freeze.remove());
+  });
+</script>
