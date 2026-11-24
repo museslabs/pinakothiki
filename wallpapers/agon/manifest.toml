@@ -1,0 +1,32 @@
+# Agon, a platform fighter: a fisherman and an island cat on a floating
+# stage over the sea. Each hit adds to the damage of the one it lands on, and
+# the more damage, the farther a hit sends them. Knock the other one past the
+# edge of the screen three times to win.
+#
+# Click the wallpaper first, so that it gets the keyboard.
+#
+#   The fisherman:  A D to move, W or Space to jump, S to drop or fall fast,
+#                   F to hit, G for his fish.
+#   The cat:        the arrow keys, K or . to hit, L or / for her claws.
+#
+# Hold up or down while you hit to aim the hit. Up with the special is a
+# rising jump that brings you back to the stage. The computer plays whoever
+# is not played, so with nobody at the keys the wallpaper plays itself.
+#
+#   phonto pinakothiki:agon
+
+name = "Agon"
+fps = 60
+common = "common.glsl"
+
+# The match: both fighters and the score (see common.glsl).
+[[buffer]]
+name = "game"
+shader = "game.glsl"
+size = [6, 3]
+format = "rgba32f"
+channels = [{ buffer = "game", filter = "nearest" }, { keyboard = true }]
+
+[image]
+shader = "image.glsl"
+channels = [{ buffer = "game", filter = "nearest" }]

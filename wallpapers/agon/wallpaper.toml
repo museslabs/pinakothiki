@@ -1,0 +1,14 @@
+title = "Agon"
+author = "museslabs"
+summary = "A fisherman and an island cat fight on a floating stage. Play them from the keyboard, or watch the computer play itself."
+description = """
+Play the fisherman with WASD, F to hit and G to swing his fish, or the cat with the arrows, K and L. Hold up or down while you hit to aim it, and up with the special brings you back to the stage.
+
+Every hit adds damage, and the more damage you have, the farther the next hit sends you. Knock the other one off the screen three times to win. The computer plays whoever you don't, and with nobody at the keys it plays itself. Click the wallpaper first, so the keys go to it.
+"""
+tags = ["game", "keyboard", "fighting"]
+license = "GPL-3.0-or-later"
+added = 2026-11-24
+
+[preview]
+hint = "click it, then WASD with F and G, or the arrows with K and L"
