@@ -1,0 +1,14 @@
+title = "A koi pond"
+author = "museslabs"
+summary = "Koi swim over to the food you drop, in the light of the real sun, from dawn to the fireflies at night."
+description = """
+Click the water and food drops, and the koi swim over to feed. Hold the button and drag to pull a wake through the pond.
+
+The light follows the sun. Give phonto your location and dawn comes at your sunrise and dusk at your sunset, so the light changes with the seasons too. With --span, the pond runs across all your displays, and the koi swim from one screen to the next.
+"""
+tags = ["water", "nature", "sun"]
+license = "GPL-3.0-or-later"
+added = 2026-11-24
+
+[preview]
+hint = "click the water to feed the koi"
