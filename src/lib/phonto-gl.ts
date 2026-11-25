@@ -303,15 +303,25 @@ export class PhontoGL {
   private raf = 0;
   private running = false;
   private disposers: (() => void)[] = [];
+  /** The narrowest image it draws, in CSS pixels at render_scale 1. */
+  private minWidth: number;
 
   /** `screens`, if any, are elements over the canvas that stand for displays, and the
-   *  wallpaper spans them as with `--span`. The canvas shows only through them. */
+   *  wallpaper spans them as with `--span`. The canvas shows only through them.
+   *  `minWidth` renders a narrower canvas wider, up to that width, and the browser scales
+   *  it down. A wallpaper that sizes its controls in pixels, like the whiteboard's toolbar,
+   *  then looks in a thumbnail as it does on a desktop, instead of zoomed in. The render
+   *  stays within twice the canvas's device pixels. The browser scales a canvas down
+   *  without mipmaps, and past 2x, fine detail like the whiteboard's dot grid turns into
+   *  moiré. */
   constructor(
     readonly canvas: HTMLCanvasElement,
     spec: PackSpec,
     actions: Record<string, ActionConfig> = {},
     readonly screens: HTMLElement[] = [],
+    { minWidth = 0 }: { minWidth?: number } = {},
   ) {
+    this.minWidth = minWidth;
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
     if (!gl) throw new Error('This demo needs WebGL 2.');
     this.gl = gl;
@@ -533,6 +543,7 @@ export class PhontoGL {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let k = dpr * this.spec.renderScale;
+    if (!pages.length) k = Math.max(k, Math.min(this.minWidth / width, 2 * (window.devicePixelRatio || 1)) * this.spec.renderScale);
     const cap = 1_100_000 * this.spec.renderScale * this.spec.renderScale;
     if (width * height * k * k > cap) k *= Math.sqrt(cap / (width * height * k * k));
     const dims: [number, number] = [Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k))];
@@ -724,6 +735,16 @@ export class PhontoGL {
 
   get playing() {
     return this.running;
+  }
+
+  /** Settles once every video has a frame to show or has failed to load. Videos start
+   *  loading only on start(), and until they have a frame, the pack draws black where each
+   *  video goes. In zero-tv that is the whole room. A pack without videos settles at once. */
+  videoFrames(): Promise<void> {
+    const waiting = this.videos.map((v) => v.el).filter((el) => el.readyState < HTMLMediaElement.HAVE_CURRENT_DATA);
+    return Promise.all(
+      waiting.map((el) => new Promise<void>((resolve) => ['loadeddata', 'error'].forEach((t) => el.addEventListener(t, () => resolve(), { once: true })))),
+    ).then(() => {});
   }
 
   private wake() {
