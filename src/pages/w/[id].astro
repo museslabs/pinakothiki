@@ -73,6 +73,18 @@ const code = 'rounded-[3px] bg-paper-2 px-[0.32em] py-[0.08em] font-mono text-[0
         ]} />
 
         </div>
+        {/* What it is and how to play it comes before setting it up, which only matters
+            once you have it. */}
+        {w.description.length > 0 && (
+          <>
+            <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">About it</h2>
+            <div class="mt-3 max-w-[62ch] space-y-4 text-pretty text-ink-2">
+              {/* `Backticks` mark code, as in markdown. */}
+              {w.description.map((p) => <p>{p.split('`').map((s, i) => (i % 2 ? <code class={code}>{s}</code> : s))}</p>)}
+            </div>
+          </>
+        )}
+
         {w.inputs && (
           <>
             <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">Its commands</h2>
@@ -103,16 +115,6 @@ const code = 'rounded-[3px] bg-paper-2 px-[0.32em] py-[0.08em] font-mono text-[0
               { label: 'one', cmd: `phonto settings ${w.id} set-action ${w.actionNames[0]} --label Firefox --command firefox` },
               { label: 'edit', cmd: `phonto settings ${w.id} edit` },
             ]} />
-          </>
-        )}
-
-        {w.description.length > 0 && (
-          <>
-            <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">About it</h2>
-            <div class="mt-3 max-w-[62ch] space-y-4 text-pretty text-ink-2">
-              {/* `Backticks` mark code, as in markdown. */}
-              {w.description.map((p) => <p>{p.split('`').map((s, i) => (i % 2 ? <code class={code}>{s}</code> : s))}</p>)}
-            </div>
           </>
         )}
       </div>
