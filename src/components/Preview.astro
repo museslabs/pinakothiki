@@ -3,7 +3,8 @@
 // shaders aren't in the page: the plate fetches /spec/<id>.json when it comes near the
 // screen, and builds it then. What a browser can't read from your computer (the battery,
 // the load, the hour, your own commands) comes from the controls under it. Until it runs,
-// or without WebGL 2, the preview image stands in.
+// or without WebGL 2, the preview image stands in. So it does until a video in it has a
+// frame: before that the pack draws black there, and in zero-tv that's the whole room.
 import { Image } from 'astro:assets';
 import Plate from './Plate.astro';
 import PillButton from './PillButton.astro';
@@ -106,7 +107,9 @@ const caption = `It runs live in your browser, from the same ${w.run || 'shaders
   import { mountPreview } from '../lib/preview';
 
   // A preview builds when it comes within a screen of the viewport, and not before the
-  // page's first paint, so it never holds up the text. Once it draws, the still goes.
+  // page's first paint, so it never holds up the text. Once it draws, and its videos
+  // have a frame, the still goes. Videos load when it first plays, so with reduced motion
+  // the still stays until Play.
   const near = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -115,7 +118,7 @@ const caption = `It runs live in your browser, from the same ${w.run || 'shaders
         const root = e.target as HTMLElement;
         mountPreview(root).then((gl) => {
           const still = root.querySelector<HTMLElement>('[data-ph-still]')!;
-          gl?.ready.then(() => {
+          gl?.ready.then(() => gl.videoFrames()).then(() => {
             still.style.opacity = '0';
             setTimeout(() => still.remove(), 300);
           }, () => {});
