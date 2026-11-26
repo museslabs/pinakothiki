@@ -9,3 +9,6 @@ The workspace comes from a command in `inputs.toml`, with one for Hyprland, Sway
 tags = ["art", "athens", "workspaces"]
 license = "GPL-3.0-or-later"
 added = 2026-11-24
+
+[preview]
+hint = "switch workspaces below to pan down the street"

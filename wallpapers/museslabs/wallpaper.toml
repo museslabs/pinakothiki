@@ -11,4 +11,5 @@ license = "GPL-3.0-or-later"
 added = 2026-11-24
 
 [preview]
+hint = "play a tune, or your own song"
 defines = { THEME = "3" }

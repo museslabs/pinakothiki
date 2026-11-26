@@ -11,3 +11,6 @@ The numbers come from the commands in `inputs.toml`. Without them it plays a dem
 tags = ["system", "monitor", "car"]
 license = "GPL-3.0-or-later"
 added = 2026-11-24
+
+[preview]
+hint = "drag the sliders below to load up the laptop"
