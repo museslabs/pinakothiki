@@ -67,6 +67,8 @@ export interface Wallpaper {
   /** A file of [[input]] entries for the user's configuration, if it reads commands. */
   inputs: string | null;
   inputsText: string | null;
+  /** How many commands inputs.toml suggests for each input, by name. */
+  suggestions: Record<string, number>;
   /** Changes whenever any of its files does. */
   version: string;
   size: number;
@@ -250,6 +252,21 @@ function read(id: string, problem: (p: string) => void): Wallpaper | null {
   }
 
   const inputs = files.some((f) => f.path === 'inputs.toml') ? 'inputs.toml' : null;
+  const inputsText = inputs ? readFileSync(join(dir, inputs), 'utf8') : null;
+  // Several entries with one name are choices, such as one per window manager, and
+  // `phonto settings … --suggested` then needs a --pick.
+  const suggestions: Record<string, number> = {};
+  if (inputsText) {
+    try {
+      const entries = parseToml(inputsText).input;
+      for (const e of Array.isArray(entries) ? entries : []) {
+        const name = (e as Record<string, unknown>).name;
+        if (typeof name === 'string') suggestions[name] = (suggestions[name] ?? 0) + 1;
+      }
+    } catch (e) {
+      problem(`inputs.toml: ${(e as Error).message.split('\n')[0]}`);
+    }
+  }
   const version = createHash('sha256')
     .update(files.map((f) => `${f.path}\0${f.sha256}\n`).join(''))
     .digest('hex')
@@ -284,7 +301,8 @@ function read(id: string, problem: (p: string) => void): Wallpaper | null {
     preview: preview ?? '',
     run,
     inputs,
-    inputsText: inputs ? readFileSync(join(dir, inputs), 'utf8') : null,
+    inputsText,
+    suggestions,
     version,
     size,
     files,

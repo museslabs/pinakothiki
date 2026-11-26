@@ -23,6 +23,9 @@ const thumb = await getImage({ src: image, width: 480, format: 'webp' });
 const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
 const date = new Date(`${w.added}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const folder = `${REPO}/tree/main/wallpapers/${w.id}`;
+// The example that turns on one input copies its suggested command, so it takes an input
+// with just one: with several, as workspaces has, phonto stops and asks for a --pick.
+const oneInput = w.inputNames.find((n) => w.suggestions[n] === 1);
 // On touch the facts' rows part by 24px, and each link's hit area grows into the gaps to
 // 44px, the 17px links by 13.5px a side and the 23px chips by 10.5px, so none overlap.
 const facts = 'grid grid-cols-[minmax(0,9ch)_minmax(0,1fr)] gap-x-4 gap-y-2.5 font-mono text-[13px] pointer-coarse:gap-y-6';
@@ -77,7 +80,7 @@ const code = 'rounded-[3px] bg-paper-2 px-[0.32em] py-[0.08em] font-mono text-[0
             <Command class="mt-5" name={`Set the commands of ${w.id} with`} options={[
               { label: 'edit', cmd: `phonto settings ${w.id} edit` },
               { label: 'see', cmd: `phonto settings ${w.id}` },
-              { label: 'one', cmd: `phonto settings ${w.id} set-input ${w.inputNames[0]} --suggested` },
+              ...(oneInput ? [{ label: 'one', cmd: `phonto settings ${w.id} set-input ${oneInput} --suggested` }] : []),
             ]} />
             {/* A well like the command's above it: under 640px it runs to the screen edges
                 between two hairlines, its contents on the page gutter. The file's lines run
