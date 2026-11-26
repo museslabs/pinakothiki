@@ -278,7 +278,6 @@ export class PhontoGL {
   private keyboard: WebGLTexture | null = null;
   private keyRows = new Uint8Array(KEYS * 3);
   private keysChanged = false;
-  private hasKeyboard = false;
   private labels: WebGLTexture | null = null;
   private vao: WebGLVertexArrayObject;
   private floatLinear: boolean;
@@ -641,11 +640,9 @@ export class PhontoGL {
       if (this.presses.length === 16) this.presses.shift();
       this.presses.push([p.pos[0], p.pos[1]]);
       c.setPointerCapture?.(e.pointerId);
-      // A wallpaper gets the keyboard after a click on it, as a Shadertoy canvas does.
-      if (this.keyboard) {
-        c.focus({ preventScroll: true });
-        this.hasKeyboard = true;
-      }
+      // A wallpaper gets the keyboard after a click on it, as a Shadertoy canvas does, or
+      // once Tab reaches it: the keys go to it for as long as it has the focus.
+      if (this.keyboard) c.focus({ preventScroll: true });
       this.wake();
     });
     const up = () => {
@@ -656,12 +653,11 @@ export class PhontoGL {
 
     if (this.keyboard) {
       on(c, 'blur', () => {
-        this.hasKeyboard = false;
         this.keyRows.fill(0, 0, KEYS);
         this.keysChanged = true;
       });
       on(c, 'keydown', (e) => {
-        if (!this.hasKeyboard || e.metaKey || e.ctrlKey || e.code === 'Tab') return;
+        if (e.metaKey || e.ctrlKey || e.code === 'Tab') return;
         if (e.code === 'Escape') return c.blur();
         const k = KEY_CODES[e.code];
         if (k === undefined) return;
