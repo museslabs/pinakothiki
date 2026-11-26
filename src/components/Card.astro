@@ -9,6 +9,8 @@
 // overhangs, so neighbouring fills meet without overlapping. The picture and the command's
 // well use the site's 6px well corner, the same as the search field and Command.astro. The
 // tile's 18px corner is that 6px plus its 12px of padding, so the curves run parallel.
+// The tile isolates its stacking, so the command's z-10 lifts it over the tile's link and
+// nothing outside the tile.
 import { Image } from 'astro:assets';
 import CopyButton from './CopyButton.astro';
 import { previewImage } from '../lib/images';
@@ -25,7 +27,7 @@ const text = [w.id, w.title, w.author, w.summary, ...w.tags, ...w.features.map((
 const cmd = `phonto install ${w.id}`;
 ---
 
-<li class="group relative -m-3 flex flex-col rounded-[18px] p-3 transition-[background-color] duration-150 hover:bg-[color-mix(in_oklch,var(--color-paper),var(--color-ink)_5.5%)] motion-safe:intro:animate-rise" style={`--d:${Math.min(i, 8) + 4}`} data-card data-id={w.id} data-url={`/w/${w.id}/`} data-features={w.features.join(' ')} data-text={text}>
+<li class="group relative isolate -m-3 flex flex-col rounded-[18px] p-3 transition-[background-color] duration-150 hover:bg-[color-mix(in_oklch,var(--color-paper),var(--color-ink)_5.5%)] motion-safe:intro:animate-rise" style={`--d:${Math.min(i, 8) + 4}`} data-card data-id={w.id} data-url={`/w/${w.id}/`} data-features={w.features.join(' ')} data-text={text}>
   {/* The running wallpaper covers this picture on hover. A pseudo-element draws its outline
       above everything, so the canvas doesn't hide it. The picture comes in sizes up to the
       1280 every preview has, since a one-column phone at 3x needs about 1060. */}

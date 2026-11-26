@@ -9,8 +9,8 @@ const features = (Object.keys(FEATURES) as Feature[]).filter((f) => all.some((w)
 const rise = 'motion-safe:intro:animate-rise';
 // A filter is a pill with a hairline border, so at rest it looks pressable and differs from
 // the plain "reacts to" label. A picked filter fills with ink. The pill is 28px tall, and its
-// hit area is 36px tall, or 44px on touch.
-const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-mono text-[12.5px] whitespace-nowrap text-ink-2 inset-ring-hairline inset-ring-rule-2 transition-[color,background-color,box-shadow,scale] before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-ink/4 hover:text-ink active:scale-[0.96] aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:inset-ring-ink pointer-coarse:before:-inset-y-2';
+// hit area is 40px tall, or 44px on touch.
+const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-mono text-[12.5px] whitespace-nowrap text-ink-2 inset-ring-hairline inset-ring-rule-2 transition-[color,background-color,box-shadow,scale] before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-ink/4 hover:text-ink active:scale-[0.96] aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:inset-ring-ink pointer-coarse:before:-inset-y-2';
 ---
 
 <Base
@@ -37,9 +37,10 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
           magnifier and the / key that focuses it. On focus its hairline darkens and a 3px
           halo appears around it, which is lighter than the site's usual focus ring. Its text
           drops to 14px only with a mouse from 760px up: Safari on an iPad, which is as wide,
-          zooms in on any field under 16px when it's focused. */}
+          zooms in on any field under 16px when it's focused. The / key sits 11px from the
+          field's end, the same as from its top and bottom. */}
       <form class="max-[640px]:col-span-2" role="search" data-search-form>
-        <label class="flex h-11 cursor-text items-center gap-2.5 rounded-md bg-paper-2 ps-3.5 pe-2 inset-ring-hairline inset-ring-rule transition-[box-shadow] duration-150 hover:inset-ring-rule-2 has-focus-visible:inset-ring-ink-3/50 has-focus-visible:shadow-[0_0_0_3px_var(--color-rule)]">
+        <label class="flex h-11 cursor-text items-center gap-2.5 rounded-md bg-paper-2 ps-3.5 pe-2.75 inset-ring-hairline inset-ring-rule transition-[box-shadow] duration-150 hover:inset-ring-rule-2 has-focus-visible:inset-ring-ink-3/50 has-focus-visible:shadow-[0_0_0_3px_var(--color-rule)]">
           <span class="sr-only">Search the wallpapers</span>
           <svg class="size-[15px] flex-none text-ink-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.25 3.25"/></svg>
           <input class="min-w-0 flex-1 bg-transparent font-mono text-[16px] text-ink outline-none placeholder:text-ink-3 pointer-fine:min-[760px]:text-[14px] [&::-webkit-search-cancel-button]:hidden" type="search" placeholder="a name, a tag, an author" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-keyshortcuts="/" data-1p-ignore data-search />
@@ -50,15 +51,17 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
           shrink to make room and slide the chips under the count when you tap one. So on a
           phone the count keeps the width of the unfiltered text, aligned right, and a
           filtered count drops the word "wallpapers" to fit, as in "1 of 7". Screen readers
-          still hear the whole text. */}
-      <span class="group/count font-mono text-[12.5px] whitespace-nowrap text-ink-3 tabular-nums max-[640px]:col-start-2 max-[640px]:row-start-2 max-[640px]:min-w-(--count-w) max-[640px]:text-end" style={`--count-w:${`${all.length} wallpapers`.length}ch`} aria-live="polite" aria-atomic="true" data-count><span data-count-of></span>{all.length}<span class="max-[640px]:group-data-filtered/count:sr-only"> wallpapers</span></span>
+          still hear the whole text. Until a link's first search lands, the count is hidden
+          with the grid, so it doesn't show all of them first. */}
+      <span class="group/count search-pending:invisible font-mono text-[12.5px] whitespace-nowrap text-ink-3 tabular-nums max-[640px]:col-start-2 max-[640px]:row-start-2 max-[640px]:min-w-(--count-w) max-[640px]:text-end" style={`--count-w:${`${all.length} wallpapers`.length}ch`} aria-live="polite" aria-atomic="true" data-count><span data-count-of></span>{all.length}<span class="max-[640px]:group-data-filtered/count:sr-only"> wallpapers</span></span>
       {/* On a phone the filters would wrap into four rows above the first picture. Instead
           they stay in one row that scrolls sideways. Each edge fades in proportion to how
           much of the row is hidden past it, as in Command.astro. A scroller clips both ways,
           so the row's 8px of padding is what keeps the chips' 44px touch hit areas and their
           focus rings inside it. With less, the clip cuts the hit areas short and the row
-          scrolls up and down by the difference. */}
-      <div class="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 max-[640px]:col-span-1 max-[640px]:col-start-1 max-[640px]:row-start-2 max-[640px]:-my-2 max-[640px]:flex-nowrap max-[640px]:overflow-x-auto max-[640px]:overscroll-x-contain max-[640px]:py-2 max-[640px]:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-l,0px),#000_calc(100%-var(--fade-r,0px)),transparent)] max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden" role="group" aria-labelledby="reacts-label" data-reacts>
+          scrolls up and down by the difference. Where the chips wrap, the rows sit 12px
+          apart, or 16px on touch, so the hit areas of two rows don't overlap. */}
+      <div class="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-3 pointer-coarse:gap-y-4 max-[640px]:col-span-1 max-[640px]:col-start-1 max-[640px]:row-start-2 max-[640px]:-my-2 max-[640px]:flex-nowrap max-[640px]:overflow-x-auto max-[640px]:overscroll-x-contain max-[640px]:py-2 max-[640px]:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-l,0px),#000_calc(100%-var(--fade-r,0px)),transparent)] max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden" role="group" aria-labelledby="reacts-label" data-reacts>
         <span class="me-0.5 shrink-0 font-mono text-[12.5px] whitespace-nowrap text-ink-3" id="reacts-label">reacts to</span>
         {features.map((f) => <button class={toggle} type="button" aria-pressed="false" data-feature={f}>{FEATURES[f].replace(/^the /, '')}</button>)}
       </div>
@@ -66,14 +69,32 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
 
     {/* Rows sit 40px apart, more than three times the 12px gaps inside a tile, so each name
         reads as part of the picture above it and not the next row.
-        A link with words in it (?q=) would show every card until Pagefind answers, then drop
-        the ones that don't match and slide the rest into place. The script below hides the
-        grid before it's drawn, and the first search shows it again. */}
-    <script is:inline>if (new URLSearchParams(location.search).get('q')?.trim()) document.documentElement.setAttribute('data-search-pending', '');</script>
+        A link with a search in it (?q= or ?reacts=) would show every card, an empty field
+        and no picked filters until the page's script runs, then drop the cards that don't
+        match and slide the rest into place. The script below runs before the first paint.
+        It fills in the field and the filters from the address and hides the grid. The
+        first search shows the grid again. */}
+    <script is:inline>
+      {
+        const params = new URLSearchParams(location.search);
+        const q = params.get('q') ?? '';
+        const reacts = (params.get('reacts') ?? '').split(',');
+        let picked = false;
+        document.querySelector('[data-search]').value = q;
+        for (const b of document.querySelectorAll('[data-feature]')) {
+          if (!reacts.includes(b.dataset.feature)) continue;
+          b.setAttribute('aria-pressed', 'true');
+          picked = true;
+        }
+        if (q.trim() || picked) document.documentElement.setAttribute('data-search-pending', '');
+      }
+    </script>
     <ul class="search-pending:invisible mt-10 grid grid-cols-4 gap-x-6 gap-y-10 max-[1100px]:grid-cols-3 max-[760px]:grid-cols-2 max-[480px]:grid-cols-1" data-grid>
       {all.map((w, i) => <Card w={w} i={i} />)}
     </ul>
-    <p class="py-14 text-pretty text-ink-2" hidden data-empty>No wallpaper matches that. <button class="cursor-pointer text-ink underline decoration-rule-2 underline-offset-[0.2em] [text-decoration-thickness:from-font] hover:decoration-current" type="button" data-clear>Clear the search and filters</button>, or <a href="/submit/">make the first one</a>.</p>
+    {/* The script below sets the empty state's height to one row of cards, so the page
+        keeps its length when the last match goes. */}
+    <p class="py-14 text-pretty text-ink-2" hidden data-empty>No wallpaper matches that. <button class="cursor-pointer text-ink underline decoration-rule-2 underline-offset-[0.2em] transition-[text-decoration-color] [text-decoration-thickness:from-font] hover:decoration-current" type="button" data-clear>Clear the search and filters</button>, or <a href="/submit/">make the first one</a>.</p>
   </section>
 </Base>
 
@@ -89,6 +110,7 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
   const gallery = document.querySelector<HTMLElement>('[data-gallery]')!;
   const form = gallery.querySelector<HTMLFormElement>('[data-search-form]')!;
   const input = gallery.querySelector<HTMLInputElement>('[data-search]')!;
+  const grid = gallery.querySelector<HTMLElement>('[data-grid]')!;
   const cards = [...gallery.querySelectorAll<HTMLElement>('[data-card]')];
   const buttons = [...gallery.querySelectorAll<HTMLButtonElement>('[data-feature]')];
   const count = gallery.querySelector<HTMLElement>('[data-count]')!;
@@ -128,6 +150,11 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
       }
     }
     if (mine !== run) return;
+    // The empty state takes the height of the grid's first row, measured before any card
+    // hides. Going from one row of matches to none then leaves the footer where it was.
+    // With no cards showing there's no row, so the last height stays.
+    const row = parseFloat(getComputedStyle(grid).gridTemplateRows);
+    if (row) empty.style.minHeight = `${row}px`;
     // A hidden card that shows again restarts its CSS animations, so on the first visit it
     // would rise again from blank. Filtering ends the intro.
     if (!initial) document.documentElement.setAttribute('data-intro-seen', '');
@@ -208,10 +235,9 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
   new ResizeObserver(fade).observe(reacts);
   document.fonts.ready.then(fade);
 
-  const params = new URLSearchParams(location.search);
-  input.value = params.get('q') ?? '';
-  for (const f of (params.get('reacts') ?? '').split(',').filter(Boolean)) if (buttons.some((b) => b.dataset.feature === f)) picked.add(f);
-  sync();
+  // The inline script above the grid has already put the address's search into the field
+  // and pressed its filters.
+  for (const b of buttons) if (b.getAttribute('aria-pressed') === 'true') picked.add(b.dataset.feature!);
   // A filter picked in the address can sit past the end of the phone's row, out of sight.
   // The row scrolls to the first picked filter without scrolling the page.
   const first = buttons.find((b) => picked.has(b.dataset.feature!));

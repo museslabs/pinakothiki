@@ -3,11 +3,11 @@
 // lives in the inline <head> script in Base.astro.
 // The words use the same `dark:` variant as the tokens in global.css, so the right one
 // shows before any script runs. Without scripting the toggle can't do anything, so it
-// hides; the system's theme still applies. On touch the hit area stretches past the
-// short word to 44px, like the nav links beside it.
+// hides; the system's theme still applies. The word is 31px wide, so the hit area stretches
+// past it to 43px, or to 47px and 44px tall on touch, like the nav links beside it.
 ---
 
-<button class="relative cursor-pointer py-2.5 font-mono text-[13px] text-ink-2 transition-[color] hover:text-terra-ink pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-0.5 noscript:hidden" type="button" data-theme-toggle><span class="sr-only">Switch to </span><span class="dark:hidden">dark</span><span class="hidden dark:inline">light</span></button>
+<button class="relative cursor-pointer py-2.5 font-mono text-[13px] text-ink-2 transition-[color] before:absolute before:-inset-x-1.5 before:inset-y-0 hover:text-terra-ink pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-0.5 noscript:hidden" type="button" data-theme-toggle><span class="sr-only">Switch to </span><span class="dark:hidden">dark</span><span class="hidden dark:inline">light</span></button>
 
 <script>
   const toggle = document.querySelector('[data-theme-toggle]')!;

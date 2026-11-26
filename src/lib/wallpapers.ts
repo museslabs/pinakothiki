@@ -166,7 +166,8 @@ function read(id: string, problem: (p: string) => void): Wallpaper | null {
       return '';
     }
     if (v.trim().length > max) problem(`${key} is longer than ${max} characters`);
-    return v.trim();
+    // A typed apostrophe inside a word becomes a real one: car's becomes car’s.
+    return v.trim().replace(/(?<=\p{L})'(?=\p{L})/gu, '’');
   };
   const title = text('title', 60);
   const author = text('author', 39);
