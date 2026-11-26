@@ -1,14 +1,14 @@
 ---
-// A wallpaper in the home page's contact sheet: its picture, its name, two lines of what it
-// does, and the command that installs it. Pointing at the tile fills it with the paper color
-// mixed 5.5% toward ink, and plays the wallpaper over its picture. On a touch screen it plays
-// while it's the card in the middle of the screen. lib/card-preview.ts runs both. The search
-// on the home page shows and hides cards by their data-* fields.
+// A wallpaper in the home page's contact sheet: its picture, then one line with its name and
+// the command that installs it, then two lines of what it does. Pointing at the tile fills it
+// with the paper color mixed 5.5% toward ink and plays the wallpaper over its picture. On a
+// touch screen there's no pointing, so the tile plays while it's the card in the middle of the
+// screen. lib/card-preview.ts runs the playing.
+// The search on the home page shows and hides cards by their data-* fields.
 // The tile reaches 12px past its grid cell on every side. Its picture lines up with the page,
-// and the hover fill gets room around it. The grid's 24px column gap equals the two
-// overhangs, so neighbouring fills meet without overlapping. The picture and the command's
-// well use the site's 6px well corner, the same as the search field and Command.astro. The
-// tile's 18px corner is that 6px plus its 12px of padding, so the curves run parallel.
+// and the hover fill gets room around it. The picture uses the site's 6px well corner, the
+// same as the search field and Command.astro. The tile's 18px corner is that 6px plus its 12px
+// of padding, so the curves run parallel.
 // The tile isolates its stacking, so the command's z-10 lifts it over the tile's link and
 // nothing outside the tile.
 import { Image } from 'astro:assets';
@@ -27,34 +27,37 @@ const text = [w.id, w.title, w.author, w.summary, ...w.tags, ...w.features.map((
 const cmd = `phonto install ${w.id}`;
 ---
 
-<li class="group relative isolate -m-3 flex flex-col rounded-[18px] p-3 transition-[background-color] duration-150 hover:bg-[color-mix(in_oklch,var(--color-paper),var(--color-ink)_5.5%)] motion-safe:intro:animate-rise" style={`--d:${Math.min(i, 8) + 4}`} data-card data-id={w.id} data-url={`/w/${w.id}/`} data-features={w.features.join(' ')} data-text={text}>
+<li class="group @container relative isolate -m-3 flex flex-col rounded-[18px] p-3 transition-[background-color] duration-150 hover:bg-[color-mix(in_oklch,var(--color-paper),var(--color-ink)_5.5%)] motion-safe:intro:animate-rise" style={`--d:${Math.min(i, 8) + 4}`} data-card data-id={w.id} data-url={`/w/${w.id}/`} data-features={w.features.join(' ')} data-text={text}>
   {/* The running wallpaper covers this picture on hover. A pseudo-element draws its outline
       above everything, so the canvas doesn't hide it. The picture comes in sizes up to the
       1280 every preview has, since a one-column phone at 3x needs about 1060. */}
   <div class="group/live pointer-events-none relative isolate aspect-video overflow-hidden rounded-md bg-term after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:outline after:outline-img-outline after:-outline-offset-1" data-live data-spec={`/spec/${w.id}.json`} data-options={JSON.stringify({ defines: w.live.defines })} data-actions={JSON.stringify(w.live.actions)} data-video={w.features.includes('video') ? '' : undefined}>
-    <Image class="absolute inset-0 size-full object-cover" src={previewImage(w.id)} alt="" widths={[320, 480, 640, 960, 1280]} sizes="(min-width: 1100px) 270px, (min-width: 760px) 31vw, (min-width: 480px) 46vw, 100vw" loading={i < 8 ? 'eager' : 'lazy'} />
+    <Image class="absolute inset-0 size-full object-cover" src={previewImage(w.id)} alt="" widths={[320, 480, 640, 960, 1280]} sizes="(min-width: 1200px) 548px, (min-width: 641px) 46vw, 100vw" loading={i < 4 ? 'eager' : 'lazy'} />
     {/* A wallpaper that takes more than 250ms to start (lib/card-preview.ts sets
         data-live-state) shows a ring turning in the picture's corner, so pointing at a slow
         one doesn't look like nothing happened. The disc is dark in both themes, so the ring
         reads over any picture. */}
     <span class="absolute end-2 bottom-2 z-10 grid size-5.5 place-items-center rounded-full bg-term/70 opacity-0 transition-opacity group-data-[live-state=loading]/live:opacity-100" aria-hidden="true"><span class="size-2.5 rounded-full border-[1.5px] border-[oklch(1_0_0/0.3)] border-t-[oklch(1_0_0/0.9)] group-data-[live-state=loading]/live:animate-spin"></span></span>
   </div>
-  {/* The name is the link, and its ::before stretches over the whole tile. The command sits
+  {/* The name and the command share a line, the command at the end. In a tile narrower than
+      480px some names fit beside their command and some don't, and two tiles side by side
+      would then set their lines differently, so there the command always goes under the
+      name. The copy button reaches 6px past the picture's edge, so its icon, which sits 7.5px
+      inside the button, lines up with the edge.
+      The name is the link, and its ::before stretches over the whole tile. The command sits
       above the link, so you can select and copy it without opening the page. A long name
       wraps instead of being cut off. A title attribute can't stand in for the cut-off part,
-      because the link covers the tile and its tooltip would rise over the running wallpaper. */}
-  <h2 class="mt-3 text-[16px] leading-[1.4] font-medium tracking-[-0.005em] text-balance"><a class="text-ink no-underline before:absolute before:inset-0 before:rounded-[18px] focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-ink-2" href={`/w/${w.id}/`}>{w.title}</a></h2>
-  <p class="mt-1 line-clamp-2 text-[14.5px] leading-[1.5] text-pretty text-ink-3">{w.summary}</p>
-  {/* The command sits at the tile's foot, so the commands in a row line up. The well is a
-      translucent tint of ink, so it stays distinct from the tile with or without the hover
-      fill. A long name wraps at its dashes instead of being cut off, because installing it
+      because the link covers the tile and its tooltip would rise over the running wallpaper.
+      A long install name wraps at its dashes instead of being cut off, because installing it
       takes the whole name. */}
-  <div class="relative z-10 mt-auto pt-3">
-    <div class="flex items-center gap-2 rounded-md bg-ink/4 py-1 ps-3 pe-1 font-mono text-[12.5px] leading-[1.6] inset-ring-hairline inset-ring-rule">
-      <code class="flex min-w-0 flex-1 gap-2 text-ink-3"><span class="text-terra-ink select-none" aria-hidden="true">$</span><span class="min-w-0 [overflow-wrap:anywhere]">phonto install <span class="text-ink">{w.id}</span></span></code>
+  <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 @max-[480px]:flex-col @max-[480px]:items-start">
+    <h2 class="text-[16px] leading-[1.4] font-medium tracking-[-0.005em] text-balance"><a class="text-ink no-underline before:absolute before:inset-0 before:rounded-[18px] focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-ink-2" href={`/w/${w.id}/`}>{w.title}</a></h2>
+    <div class="relative z-10 -me-1.5 flex min-w-0 items-center gap-1 font-mono text-[12.5px] leading-[1.6]">
+      <code class="flex min-w-0 gap-2 text-ink-3"><span class="text-terra-ink select-none" aria-hidden="true">$</span><span class="min-w-0 [overflow-wrap:anywhere]">phonto install <span class="text-ink">{w.id}</span></span></code>
       <CopyButton cmd={cmd} />
     </div>
   </div>
+  <p class="mt-1.5 line-clamp-2 text-[14.5px] leading-[1.5] text-pretty text-ink-3">{w.summary}</p>
 </li>
 
 <script>

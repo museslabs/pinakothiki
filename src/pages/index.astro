@@ -67,8 +67,10 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
       </div>
     </div>
 
-    {/* Rows sit 40px apart, more than three times the 12px gaps inside a tile, so each name
-        reads as part of the picture above it and not the next row.
+    {/* Two wallpapers a row, so the pictures get the room, and one on a phone. The columns sit
+        40px apart, so the hover fills, each 12px past its tile, keep 16px between them. The
+        rows sit 32px apart, so a name sits 12px under its own picture and its summary ends
+        32px over the next one, and the words read as part of the picture above them.
         A link with a search in it (?q= or ?reacts=) would show every card, an empty field
         and no picked filters until the page's script runs, then drop the cards that don't
         match and slide the rest into place. The script below runs before the first paint.
@@ -89,7 +91,7 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
         if (q.trim() || picked) document.documentElement.setAttribute('data-search-pending', '');
       }
     </script>
-    <ul class="search-pending:invisible mt-10 grid grid-cols-4 gap-x-6 gap-y-10 max-[1100px]:grid-cols-3 max-[760px]:grid-cols-2 max-[480px]:grid-cols-1" data-grid>
+    <ul class="search-pending:invisible mt-10 grid grid-cols-2 gap-x-10 gap-y-8 max-[640px]:grid-cols-1" data-grid>
       {all.map((w, i) => <Card w={w} i={i} />)}
     </ul>
     {/* The script below sets the empty state's height to one row of cards, so the page
