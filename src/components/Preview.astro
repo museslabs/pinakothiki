@@ -20,11 +20,13 @@ const data = JSON.stringify({ spec: `/spec/${w.id}.json`, options: { defines }, 
 const has = (c: (typeof controls)[number]) => controls.includes(c);
 const image = previewImage(w.id);
 
+const hasCtrl = controls.length > 0 || inputs.length > 0;
+
 const label = 'flex items-center gap-2.5 font-mono text-[12.5px] text-ink-3';
 const range = 'h-11 w-32 cursor-pointer accent-terra max-[640px]:w-28';
 const out = 'min-w-[5ch] text-ink-2 tabular-nums';
 const pill = 'relative cursor-pointer rounded-full bg-card px-3 py-2 font-mono text-[12.5px] text-ink-2 shadow-raised transition-[color,background-color,box-shadow] hover:text-ink hover:shadow-raised-hover aria-pressed:bg-ink aria-pressed:text-paper pointer-coarse:min-h-11';
-const caption = w.run ? `It runs live in your browser, from the same ${w.run} phonto runs.` : 'It runs live in your browser, from the same shaders phonto runs.';
+const caption = `It runs live in your browser, from the same ${w.run || 'shaders'} phonto runs.${hasCtrl ? ' The controls stand in for your desktop.' : ''}`;
 ---
 
 <div data-preview>
@@ -37,12 +39,12 @@ const caption = w.run ? `It runs live in your browser, from the same ${w.run} ph
     </div>
 
     {(hint || keyboard || Object.keys(actions).length > 0) && (
-      <div slot="after-body" class:list={['flex items-baseline px-(--plate-x) font-mono text-[12.5px] text-ink-3', controls.length || inputs.length ? 'pb-1' : 'pb-4.5']}>
+      <div slot="after-body" class:list={['flex items-baseline px-(--plate-x) font-mono text-[12.5px] text-ink-3', hasCtrl ? 'pb-1' : 'pb-4.5']}>
         <span class="w-0 flex-1 truncate" aria-live="polite" data-ph-status>{hint}</span>
       </div>
     )}
 
-    {(controls.length > 0 || inputs.length > 0) && (
+    {hasCtrl && (
       <Fragment slot="ctrl">
         {has('hour') && (
           <>
@@ -85,7 +87,7 @@ const caption = w.run ? `It runs live in your browser, from the same ${w.run} ph
       </Fragment>
     )}
 
-    <Fragment slot="caption">{caption} The controls stand in for your desktop.</Fragment>
+    <Fragment slot="caption">{caption}</Fragment>
   </Plate>
   <script type="application/json" data-ph-spec set:html={data} />
 </div>
