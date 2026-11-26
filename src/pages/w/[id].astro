@@ -126,11 +126,7 @@ const code = 'rounded-[3px] bg-paper-2 px-[0.32em] py-[0.08em] font-mono text-[0
           <dt class={dt}>license</dt>
           <dd class={dd}><a class={link} href={`https://spdx.org/licenses/${w.license}.html`} target="_blank" rel="noopener">{w.license}</a></dd>
           <dt class={dt}>size</dt>
-          <dd class={dd}>{kb(w.size)}, {w.files.length} {w.files.length === 1 ? 'file' : 'files'}</dd>
-          <dt class={dt}>runs</dt>
-          <dd class={dd}>{w.run ? `${w.run}, one file` : 'a pack, with manifest.toml'}</dd>
-          <dt class={dt}>version</dt>
-          <dd class={dd}>{w.version}</dd>
+          <dd class={dd}>{kb(w.size)}</dd>
           <dt class={dt}>files</dt>
           <dd class={dd}><a class={link} href={folder} target="_blank" rel="noopener">on GitHub</a></dd>
           {w.source && <dt class={dt}>from</dt>}
