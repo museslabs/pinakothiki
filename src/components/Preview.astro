@@ -31,7 +31,7 @@ const caption = w.run ? `It runs live in your browser, from the same ${w.run} ph
   <Plate title="Live, in your browser">
     <PillButton slot="head" data-ph-toggle>Pause</PillButton>
     <div class="relative overflow-hidden rounded-md border-hairline border-rule-2 bg-term aspect-video">
-      <canvas class="absolute inset-0 size-full touch-pan-y outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-terra" tabindex={keyboard ? 0 : undefined} aria-label={`${w.title}, a phonto wallpaper`} data-ph-canvas></canvas>
+      <canvas class="absolute inset-0 size-full touch-pan-y outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-terra" tabindex={keyboard ? 0 : undefined} aria-label={`${w.title}, a phonto wallpaper`} data-ph-canvas></canvas>
       <Image class="pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-300" src={image} alt="" widths={[640, 960, 1280, 1600]} sizes="(min-width: 1200px) 1100px, 100vw" loading="eager" data-ph-still />
       <p class="absolute inset-0 grid place-items-center p-6 text-center font-mono text-[12.5px] text-on-terra/80" hidden data-ph-error></p>
     </div>
