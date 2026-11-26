@@ -74,9 +74,11 @@ const chip = 'inline-block rounded-full bg-paper-2 px-2.5 py-0.5 font-mono text-
               { label: 'see', cmd: `phonto settings ${w.id}` },
               { label: 'one', cmd: `phonto settings ${w.id} set-input ${w.inputNames[0]} --suggested` },
             ]} />
-            <details data-pagefind-ignore class="group mt-4 rounded-md bg-paper-2 inset-ring-hairline inset-ring-rule">
-              <summary class="cursor-pointer px-4 py-3 font-mono text-[13px] text-ink-2 marker:text-ink-3 hover:text-ink">inputs.toml</summary>
-              <pre class="overflow-x-auto border-t-hairline border-rule px-4 py-3.5 font-mono text-[13px] leading-[1.6] text-ink-2"><code>{w.inputsText}</code></pre>
+            {/* A well like the command's above it: under 640px it runs to the screen edges
+                between two hairlines, its contents on the page gutter. */}
+            <details data-pagefind-ignore class="group mt-4 rounded-md bg-paper-2 inset-ring-hairline inset-ring-rule [--well-x:--spacing(4)] max-[640px]:bleed max-[640px]:rounded-none max-[640px]:border-y-hairline max-[640px]:border-rule max-[640px]:inset-ring-0 max-[640px]:[--well-x:var(--gutter)]">
+              <summary class="cursor-pointer px-(--well-x) py-3 font-mono text-[13px] text-ink-2 marker:text-ink-3 hover:text-ink">inputs.toml</summary>
+              <pre class="overflow-x-auto border-t-hairline border-rule px-(--well-x) py-3.5 font-mono text-[13px] leading-[1.6] text-ink-2"><code>{w.inputsText}</code></pre>
             </details>
           </>
         )}
