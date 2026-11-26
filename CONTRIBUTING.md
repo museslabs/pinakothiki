@@ -58,7 +58,8 @@ The page of a wallpaper plays it in the browser, with controls that stand in for
 [preview]
 # Any of: hour, battery, load, temperature, memory, audio, workspace.
 controls = ["load", "temperature", "battery"]
-# A line under the preview, such as what to click.
+# What to do with it, over the preview: what to click, which keys to press,
+# or which controls to try. Short, and in lowercase.
 hint = "click the water"
 # #define values for the browser only.
 defines = { THEME = "3" }

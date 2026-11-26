@@ -235,7 +235,10 @@ export async function mountPreview(root: HTMLElement): Promise<PhontoGL | null> 
     const run = visible && !paused && !broken && !document.hidden;
     if (run) gl.start();
     else gl.stop();
-    toggle.textContent = paused ? 'Play' : 'Pause';
+    // The button's icon follows data-paused, and it shows once it has something to do.
+    toggle.toggleAttribute('data-paused', paused);
+    toggle.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+    toggle.setAttribute('data-ready', '');
   };
   toggle.addEventListener('click', () => {
     paused = !paused;

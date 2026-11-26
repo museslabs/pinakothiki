@@ -1,13 +1,12 @@
 ---
-// A wallpaper, running live in the page: the PhontoDemo plate of museslabs.org. The
-// shaders aren't in the page: the plate fetches /spec/<id>.json when it comes near the
-// screen, and builds it then. What a browser can't read from your computer (the battery,
-// the load, the hour, your own commands) comes from the controls under it. Until it runs,
-// or without WebGL 2, the preview image stands in. So it does until a video in it has a
-// frame: before that the pack draws black there, and in zero-tv that's the whole room.
+// A wallpaper, running live in the page: what to do with it, then the wallpaper, then the
+// controls that stand in for your desktop. The shaders aren't in the page: it fetches
+// /spec/<id>.json when it comes near the screen, and builds it then. What a browser can't
+// read from your computer (the battery, the load, the hour, your own commands) comes from
+// the controls. Until it runs, or without WebGL 2, the preview image stands in. So it does
+// until a video in it has a frame: before that the pack draws black there, and in zero-tv
+// that's the whole room.
 import { Image } from 'astro:assets';
-import Plate from './Plate.astro';
-import PillButton from './PillButton.astro';
 import { previewImage } from '../lib/images';
 import type { Wallpaper } from '../lib/wallpapers';
 
@@ -22,9 +21,14 @@ const has = (c: (typeof controls)[number]) => controls.includes(c);
 const image = previewImage(w.id);
 
 const hasCtrl = controls.length > 0 || inputs.length > 0;
-// The status line changes on a click (an action's command) or on focus (the keyboard's
-// note). On a phone, where it can take two lines, it keeps room for two, so the controls
-// under it don't jump when it does.
+// What to do with it leads, over the wallpaper, so it's read before anyone goes looking
+// for it. Without a hint of its own, it says what the controls are for, or that there's
+// nothing to do. Its icon says how: the pointer, the keyboard, or the controls.
+const instruction = hint ?? (hasCtrl ? 'the controls below stand in for your desktop' : 'it plays on its own');
+const how = w.features.includes('pointer') ? 'pointer' : keyboard ? 'keyboard' : hasCtrl ? 'controls' : null;
+// The instruction is also the status line: an action's command, or the keyboard's note on
+// focus, takes its place. On a phone, where that can take two lines, it keeps room for
+// two, so the wallpaper under it doesn't jump when it does.
 const statusChanges = keyboard || Object.keys(actions).length > 0;
 
 // Under 640px the controls stack in three columns, the slider's name, its track and its
@@ -37,69 +41,78 @@ const out = 'min-w-[5ch] text-ink-2 tabular-nums';
 const pill = 'relative inline-flex cursor-pointer items-center justify-center rounded-full bg-card px-3 py-2 font-mono text-[12.5px] text-ink-2 shadow-raised transition-[color,background-color,box-shadow] hover:text-ink hover:shadow-raised-hover aria-pressed:bg-ink aria-pressed:text-paper pointer-coarse:min-h-11';
 const under = 'max-[640px]:col-start-2 max-[640px]:justify-self-start';
 const row = 'max-[640px]:col-span-full';
-const caption = `It runs live in your browser, from the same ${w.run || 'shaders'} phonto runs.${hasCtrl ? ' The controls stand in for your desktop.' : ''}`;
+// The 14px icons, drawn on a 16px grid like the copy icon.
+const icon = 'mt-[3.5px] size-3.5 flex-none text-ink-3';
+const glyph = 'col-start-1 row-start-1 size-full transition-[scale,opacity,filter] duration-150 motion-reduce:transition-none';
 ---
 
 <div data-preview>
-  <Plate title="Live, in your browser">
-    <PillButton slot="head" data-ph-toggle>Pause</PillButton>
-    <div class="relative overflow-hidden rounded-md border-hairline border-rule-2 bg-term aspect-video">
-      <canvas class="absolute inset-0 size-full touch-pan-y outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-terra" tabindex={keyboard ? 0 : undefined} aria-label={`${w.title}, a phonto wallpaper`} data-ph-canvas></canvas>
-      <Image class="pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-300" src={image} alt="" widths={[640, 960, 1280, 1600]} sizes="(min-width: 1200px) 1100px, 100vw" loading="eager" data-ph-still />
-      <p class="absolute inset-0 grid place-items-center p-6 text-center font-mono text-[12.5px] text-on-terra/80" hidden data-ph-error></p>
-    </div>
+  <div class="flex items-start gap-3">
+    <p class="flex min-w-0 flex-1 gap-2.5 font-mono text-[13.5px] leading-[1.5] text-ink">
+      {how === 'pointer' && <svg class={icon} viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 2.5v10.6l2.9-2.6 2 4.1 1.6-.8-2-4h3.9z"/></svg>}
+      {how === 'keyboard' && <svg class={icon} viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.75" y="3.75" width="12.5" height="8.5" rx="1.75"/><path d="M4.5 6.5h.01M7 6.5h.01M9.5 6.5h.01M12 6.5h-.5M5.5 9.5h5"/></svg>}
+      {how === 'controls' && <svg class={icon} viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2.5 5h2M8 5h5.5M2.5 11h6.5M12.5 11h1"/><circle cx="6.25" cy="5" r="1.75"/><circle cx="10.75" cy="11" r="1.75"/></svg>}
+      <span class:list={['line-clamp-2 text-pretty', statusChanges && 'max-[640px]:min-h-[2lh]']} aria-live="polite" data-ph-status>{instruction}</span>
+    </p>
+    {/* Pause, or Play: with reduced motion it waits for Play. A quiet icon that comes in
+        once the wallpaper runs, with -me-2 putting the glyph on the wallpaper's edge and
+        -my-1 centering it on the first line. Its hit area is 44px. */}
+    <button class="group/toggle invisible relative -my-1 -me-2 inline-grid size-7 flex-none cursor-pointer place-items-center rounded-full text-ink-3 opacity-0 transition-[color,background-color,box-shadow,opacity,visibility,scale] before:absolute before:-inset-2 hover:bg-card hover:text-ink hover:shadow-raised active:scale-[0.96] data-ready:visible data-ready:opacity-100" type="button" aria-label="Pause" data-ph-toggle>
+      <span class="grid size-3">
+        <svg class={`${glyph} group-data-paused/toggle:scale-60 group-data-paused/toggle:opacity-0 group-data-paused/toggle:blur-[2px]`} viewBox="0 0 12 12" aria-hidden="true" fill="currentColor"><rect x="2.5" y="2" width="2.5" height="8" rx=".75"/><rect x="7" y="2" width="2.5" height="8" rx=".75"/></svg>
+        <svg class={`${glyph} scale-60 opacity-0 blur-[2px] group-data-paused/toggle:scale-100 group-data-paused/toggle:opacity-100 group-data-paused/toggle:blur-[0px]`} viewBox="0 0 12 12" aria-hidden="true" fill="currentColor"><path d="M3.5 2.3v7.4a.6.6 0 0 0 .9.5l6-3.7a.6.6 0 0 0 0-1L4.4 1.8a.6.6 0 0 0-.9.5z"/></svg>
+      </span>
+    </button>
+  </div>
 
-    {(hint || statusChanges) && (
-      <div slot="after-body" class:list={['px-(--plate-x) font-mono text-[12.5px] text-pretty text-ink-3', hasCtrl ? 'pb-1' : 'pb-4.5']}>
-        <p class:list={['line-clamp-2', statusChanges && 'max-[640px]:min-h-[2lh]']} aria-live="polite" data-ph-status>{hint}</p>
-      </div>
-    )}
+  <div class="relative mt-3 overflow-hidden rounded-md border-hairline border-rule-2 bg-term aspect-video">
+    <canvas class="absolute inset-0 size-full touch-pan-y outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-terra" tabindex={keyboard ? 0 : undefined} aria-label={`${w.title}, a phonto wallpaper`} data-ph-canvas></canvas>
+    <Image class="pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-300" src={image} alt="" widths={[640, 960, 1280, 1600]} sizes="(min-width: 1200px) 1136px, 100vw" loading="eager" data-ph-still />
+    <p class="absolute inset-0 grid place-items-center p-6 text-center font-mono text-[12.5px] text-on-terra/80" hidden data-ph-error></p>
+  </div>
 
-    {hasCtrl && (
-      <div slot="ctrl" class="contents max-[640px]:grid max-[640px]:w-full max-[640px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[640px]:items-center max-[640px]:gap-x-2.5 max-[640px]:gap-y-2">
-        {has('hour') && (
-          <>
-            <label class={label}><span class={name}>hour</span> <input class={range} type="range" min="0" max="24" step="0.01" autocomplete="off" data-ph-hour /><output class={out} data-ph-hour-out>--:--</output></label>
-            <button class={`${pill} ${under}`} type="button" aria-pressed="true" data-ph-now>now</button>
-          </>
-        )}
-        {has('battery') && (
-          <>
-            <label class={label}><span class={name}>charge</span> <input class={range} type="range" min="0" max="100" step="1" value="64" autocomplete="off" data-ph-charge /><output class={out} data-ph-charge-out>64%</output></label>
-            <button class={`${pill} ${under}`} type="button" aria-pressed="false" data-ph-plug>plugged in</button>
-          </>
-        )}
-        {has('load') && (
-          <label class={label}><span class={name}>load</span> <input class={range} type="range" min="0" max="6" step="0.05" value="0.6" autocomplete="off" data-ph-load /><output class={out} data-ph-load-out>0.60</output></label>
-        )}
-        {has('temperature') && (
-          <label class={label}><span class={name}>cpu</span> <input class={range} type="range" min="30" max="95" step="1" value="45" autocomplete="off" data-ph-temperature /><output class={out} data-ph-temperature-out>45°C</output></label>
-        )}
-        {has('memory') && (
-          <label class={label}><span class={name}>memory</span> <input class={range} type="range" min="5" max="100" step="1" value="45" autocomplete="off" data-ph-memory /><output class={out} data-ph-memory-out>45%</output></label>
-        )}
-        {has('audio') && (
-          <span class={`contents ${row} max-[640px]:flex max-[640px]:flex-wrap max-[640px]:gap-2`}>
-            <button class={pill} type="button" aria-pressed="false" data-ph-play>play a tune</button>
-            <label class={`${pill} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-2`}>your own song<input class="sr-only" type="file" accept="audio/*" data-ph-song /></label>
+  {hasCtrl && (
+    <div class="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-2 max-[640px]:grid max-[640px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[640px]:gap-x-2.5">
+      {has('hour') && (
+        <>
+          <label class={label}><span class={name}>hour</span> <input class={range} type="range" min="0" max="24" step="0.01" autocomplete="off" data-ph-hour /><output class={out} data-ph-hour-out>--:--</output></label>
+          <button class={`${pill} ${under}`} type="button" aria-pressed="true" data-ph-now>now</button>
+        </>
+      )}
+      {has('battery') && (
+        <>
+          <label class={label}><span class={name}>charge</span> <input class={range} type="range" min="0" max="100" step="1" value="64" autocomplete="off" data-ph-charge /><output class={out} data-ph-charge-out>64%</output></label>
+          <button class={`${pill} ${under}`} type="button" aria-pressed="false" data-ph-plug>plugged in</button>
+        </>
+      )}
+      {has('load') && (
+        <label class={label}><span class={name}>load</span> <input class={range} type="range" min="0" max="6" step="0.05" value="0.6" autocomplete="off" data-ph-load /><output class={out} data-ph-load-out>0.60</output></label>
+      )}
+      {has('temperature') && (
+        <label class={label}><span class={name}>cpu</span> <input class={range} type="range" min="30" max="95" step="1" value="45" autocomplete="off" data-ph-temperature /><output class={out} data-ph-temperature-out>45°C</output></label>
+      )}
+      {has('memory') && (
+        <label class={label}><span class={name}>memory</span> <input class={range} type="range" min="5" max="100" step="1" value="45" autocomplete="off" data-ph-memory /><output class={out} data-ph-memory-out>45%</output></label>
+      )}
+      {has('audio') && (
+        <span class={`contents ${row} max-[640px]:flex max-[640px]:flex-wrap max-[640px]:gap-2`}>
+          <button class={pill} type="button" aria-pressed="false" data-ph-play>play a tune</button>
+          <label class={`${pill} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-2`}>your own song<input class="sr-only" type="file" accept="audio/*" data-ph-song /></label>
+        </span>
+      )}
+      {has('workspace') && (
+        <>
+          <span class={`${mono} ${row}`} id={`${w.id}-workspace`}>workspace</span>
+          <span class={`inline-flex flex-wrap gap-1 ${row}`} role="group" aria-labelledby={`${w.id}-workspace`}>
+            {[1, 2, 3, 4, 5, 6].map((n) => <button class={`${pill} min-w-11`} type="button" aria-pressed={n === 1 ? 'true' : 'false'} data-ph-ws={n}>{n}</button>)}
           </span>
-        )}
-        {has('workspace') && (
-          <>
-            <span class={`${mono} ${row}`} id={`${w.id}-workspace`}>workspace</span>
-            <span class={`inline-flex flex-wrap gap-1 ${row}`} role="group" aria-labelledby={`${w.id}-workspace`}>
-              {[1, 2, 3, 4, 5, 6].map((n) => <button class={`${pill} min-w-11`} type="button" aria-pressed={n === 1 ? 'true' : 'false'} data-ph-ws={n}>{n}</button>)}
-            </span>
-          </>
-        )}
-        {inputs.map((i) => (
-          <label class={label}><span class={name}>{i.label}</span> <input class={range} type="range" min={i.min} max={i.max} step={i.step} value={i.value} autocomplete="off" data-ph-input={i.name} /><output class={out}>{i.value}</output></label>
-        ))}
-      </div>
-    )}
-
-    <Fragment slot="caption">{caption}</Fragment>
-  </Plate>
+        </>
+      )}
+      {inputs.map((i) => (
+        <label class={label}><span class={name}>{i.label}</span> <input class={range} type="range" min={i.min} max={i.max} step={i.step} value={i.value} autocomplete="off" data-ph-input={i.name} /><output class={out}>{i.value}</output></label>
+      ))}
+    </div>
+  )}
   <script type="application/json" data-ph-spec set:html={data} />
 </div>
 
