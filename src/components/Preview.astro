@@ -26,10 +26,16 @@ const hasCtrl = controls.length > 0 || inputs.length > 0;
 // under it don't jump when it does.
 const statusChanges = keyboard || Object.keys(actions).length > 0;
 
-const label = 'flex items-center gap-2.5 font-mono text-[12.5px] text-ink-3';
-const range = 'h-11 w-32 cursor-pointer accent-terra max-[640px]:w-28';
+// Under 640px the controls stack in three columns, the slider's name, its track and its
+// value, so the tracks line up and run the width. A slider's button goes under its track.
+const mono = 'font-mono text-[12.5px] text-ink-3';
+const label = `flex items-center gap-2.5 ${mono} max-[640px]:contents`;
+const name = 'max-[640px]:col-start-1';
+const range = 'h-11 w-32 cursor-pointer accent-terra max-[640px]:w-full';
 const out = 'min-w-[5ch] text-ink-2 tabular-nums';
 const pill = 'relative cursor-pointer rounded-full bg-card px-3 py-2 font-mono text-[12.5px] text-ink-2 shadow-raised transition-[color,background-color,box-shadow] hover:text-ink hover:shadow-raised-hover aria-pressed:bg-ink aria-pressed:text-paper pointer-coarse:min-h-11';
+const under = 'max-[640px]:col-start-2 max-[640px]:justify-self-start';
+const row = 'max-[640px]:col-span-full';
 const caption = `It runs live in your browser, from the same ${w.run || 'shaders'} phonto runs.${hasCtrl ? ' The controls stand in for your desktop.' : ''}`;
 ---
 
@@ -49,46 +55,46 @@ const caption = `It runs live in your browser, from the same ${w.run || 'shaders
     )}
 
     {hasCtrl && (
-      <Fragment slot="ctrl">
+      <div slot="ctrl" class="contents max-[640px]:grid max-[640px]:w-full max-[640px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[640px]:items-center max-[640px]:gap-x-2.5 max-[640px]:gap-y-2">
         {has('hour') && (
           <>
-            <label class={label}>hour <input class={range} type="range" min="0" max="24" step="0.01" autocomplete="off" data-ph-hour /><output class={out} data-ph-hour-out>--:--</output></label>
-            <button class={pill} type="button" aria-pressed="true" data-ph-now>now</button>
+            <label class={label}><span class={name}>hour</span> <input class={range} type="range" min="0" max="24" step="0.01" autocomplete="off" data-ph-hour /><output class={out} data-ph-hour-out>--:--</output></label>
+            <button class={`${pill} ${under}`} type="button" aria-pressed="true" data-ph-now>now</button>
           </>
         )}
         {has('battery') && (
           <>
-            <label class={label}>charge <input class={range} type="range" min="0" max="100" step="1" value="64" autocomplete="off" data-ph-charge /><output class={out} data-ph-charge-out>64%</output></label>
-            <button class={pill} type="button" aria-pressed="false" data-ph-plug>plugged in</button>
+            <label class={label}><span class={name}>charge</span> <input class={range} type="range" min="0" max="100" step="1" value="64" autocomplete="off" data-ph-charge /><output class={out} data-ph-charge-out>64%</output></label>
+            <button class={`${pill} ${under}`} type="button" aria-pressed="false" data-ph-plug>plugged in</button>
           </>
         )}
         {has('load') && (
-          <label class={label}>load <input class={range} type="range" min="0" max="6" step="0.05" value="0.6" autocomplete="off" data-ph-load /><output class={out} data-ph-load-out>0.60</output></label>
+          <label class={label}><span class={name}>load</span> <input class={range} type="range" min="0" max="6" step="0.05" value="0.6" autocomplete="off" data-ph-load /><output class={out} data-ph-load-out>0.60</output></label>
         )}
         {has('temperature') && (
-          <label class={label}>cpu <input class={range} type="range" min="30" max="95" step="1" value="45" autocomplete="off" data-ph-temperature /><output class={out} data-ph-temperature-out>45°C</output></label>
+          <label class={label}><span class={name}>cpu</span> <input class={range} type="range" min="30" max="95" step="1" value="45" autocomplete="off" data-ph-temperature /><output class={out} data-ph-temperature-out>45°C</output></label>
         )}
         {has('memory') && (
-          <label class={label}>memory <input class={range} type="range" min="5" max="100" step="1" value="45" autocomplete="off" data-ph-memory /><output class={out} data-ph-memory-out>45%</output></label>
+          <label class={label}><span class={name}>memory</span> <input class={range} type="range" min="5" max="100" step="1" value="45" autocomplete="off" data-ph-memory /><output class={out} data-ph-memory-out>45%</output></label>
         )}
         {has('audio') && (
-          <>
+          <span class={`contents ${row} max-[640px]:flex max-[640px]:flex-wrap max-[640px]:gap-2`}>
             <button class={pill} type="button" aria-pressed="false" data-ph-play>play a tune</button>
             <label class={`${pill} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-2`}>your own song<input class="sr-only" type="file" accept="audio/*" data-ph-song /></label>
-          </>
+          </span>
         )}
         {has('workspace') && (
           <>
-            <span class={label} id={`${w.id}-workspace`}>workspace</span>
-            <span class="inline-flex flex-wrap gap-1" role="group" aria-labelledby={`${w.id}-workspace`}>
+            <span class={`${mono} ${row}`} id={`${w.id}-workspace`}>workspace</span>
+            <span class={`inline-flex flex-wrap gap-1 ${row}`} role="group" aria-labelledby={`${w.id}-workspace`}>
               {[1, 2, 3, 4, 5, 6].map((n) => <button class={`${pill} min-w-11`} type="button" aria-pressed={n === 1 ? 'true' : 'false'} data-ph-ws={n}>{n}</button>)}
             </span>
           </>
         )}
         {inputs.map((i) => (
-          <label class={label}>{i.label} <input class={range} type="range" min={i.min} max={i.max} step={i.step} value={i.value} autocomplete="off" data-ph-input={i.name} /><output class={out}>{i.value}</output></label>
+          <label class={label}><span class={name}>{i.label}</span> <input class={range} type="range" min={i.min} max={i.max} step={i.step} value={i.value} autocomplete="off" data-ph-input={i.name} /><output class={out}>{i.value}</output></label>
         ))}
-      </Fragment>
+      </div>
     )}
 
     <Fragment slot="caption">{caption}</Fragment>
