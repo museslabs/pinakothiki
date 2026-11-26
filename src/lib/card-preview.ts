@@ -52,7 +52,9 @@ interface Slot {
 const slots = new Map<HTMLElement, Slot>();
 const dropped = new Error('dropped');
 
-/** The card's state: idle, loading, live or error. A card shows loading only after 250ms. */
+/** The card's state: idle, loading, live or error. A card shows loading only after 250ms,
+ *  and until its canvas shows, so the wait for a pack's video counts too. Card.astro draws
+ *  a spinner for it. */
 const setState = (s: Slot, state: 'idle' | 'loading' | 'live' | 'error') => {
   s.host.dataset.liveState = state;
 };
@@ -131,14 +133,17 @@ function play(host: HTMLElement) {
   clearTimeout(s.slow);
   if (!s.gl) s.slow = setTimeout(() => s.wanted && setState(s, 'loading'), 250);
   build(s).then(async (gl) => {
-    clearTimeout(s.slow);
-    if (!gl || !s.wanted || document.hidden) return;
+    if (!gl || !s.wanted || document.hidden) {
+      clearTimeout(s.slow);
+      return;
+    }
     gl.desktop.colorScheme = isDark() ? 1 : 0;
     gl.resize();
     gl.start();
     await Promise.race([gl.videoFrames(), new Promise((r) => setTimeout(r, VIDEO_WAIT))]);
     // Wait one frame, so the canvas has a drawn frame before it shows.
     requestAnimationFrame(() => {
+      clearTimeout(s.slow);
       if (!s.wanted || !s.canvas) return;
       s.canvas.style.transitionDuration = '';
       s.canvas.style.opacity = '1';
@@ -257,7 +262,9 @@ export function bindCard(card: HTMLElement, host: HTMLElement) {
   band.observe(card);
 }
 
-// The page's theme sets the wallpaper's dark mode. A hidden tab plays nothing.
+// The page's theme sets the wallpaper's dark mode. A hidden tab plays nothing. Coming back,
+// a wanted card plays again through play(), so one whose renderer finished building while
+// the tab was hidden still fades in and drops its spinner.
 const retheme = () => {
   for (const s of slots.values()) if (s.gl) s.gl.desktop.colorScheme = isDark() ? 1 : 0;
 };
@@ -266,6 +273,6 @@ systemDark.addEventListener('change', retheme);
 document.addEventListener('visibilitychange', () => {
   for (const s of slots.values()) {
     if (document.hidden) s.gl?.stop();
-    else if (s.wanted) s.gl?.start();
+    else if (s.wanted) play(s.host);
   }
 });

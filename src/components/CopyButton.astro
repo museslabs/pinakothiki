@@ -1,8 +1,11 @@
 ---
 // A copy icon for a command. It is Command.astro's copy button without the "Copied" word,
 // for places too small for the word, like a card. Copying cross-fades the icon into a tick
-// for 1.5s, once the clipboard has it. On hover it sits in a 28px circle. Its hit area is 40px, or 44px on touch. The
-// click stops at the button, so a copy button inside a linked card doesn't open the link.
+// for 1.5s once the clipboard has it, or into a cross when the browser refuses (a page
+// served over plain http has no clipboard). A status line beside the button says the same
+// to screen readers, which don't reliably read out a changed label. On hover the icon sits
+// in a 28px circle. Its hit area is 40px, or 44px on touch. The click stops at the button,
+// so a copy button inside a linked card doesn't open the link.
 interface Props {
   cmd: string;
   class?: string;
@@ -11,29 +14,40 @@ interface Props {
 const { cmd, class: className } = Astro.props;
 ---
 
-<button class:list={['group/copy relative z-10 inline-grid size-7 flex-none cursor-pointer place-items-center rounded-full text-ink-3 transition-[color,background-color,box-shadow,scale] before:absolute before:-inset-1.5 hover:bg-card hover:text-ink hover:shadow-raised data-copied:text-terra-ink active:scale-[0.96] pointer-coarse:before:-inset-2', className]} type="button" data-copy-cmd={cmd} aria-label={`Copy “${cmd}”`}>
+<button class:list={['group/copy relative z-10 inline-grid size-7 flex-none cursor-pointer place-items-center rounded-full text-ink-3 transition-[color,background-color,box-shadow,scale] before:absolute before:-inset-1.5 hover:bg-card hover:text-ink hover:shadow-raised data-copied:text-terra-ink data-failed:text-ink active:scale-[0.96] pointer-coarse:before:-inset-2', className]} type="button" data-copy-cmd={cmd} aria-label={`Copy “${cmd}”`}>
   <span class="grid size-[13px] *:col-start-1 *:row-start-1 *:size-full *:transition-[scale,opacity,filter] *:duration-200 *:ease-[cubic-bezier(0.25,0.1,0,1)] motion-reduce:*:transition-none">
-    <svg class="group-data-copied/copy:scale-30 group-data-copied/copy:opacity-0 group-data-copied/copy:blur-[3px]" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5"/></svg>
+    <svg class="group-data-copied/copy:scale-30 group-data-copied/copy:opacity-0 group-data-copied/copy:blur-[3px] group-data-failed/copy:scale-30 group-data-failed/copy:opacity-0 group-data-failed/copy:blur-[3px]" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5"/></svg>
     <svg class="scale-30 opacity-0 blur-[3px] group-data-copied/copy:scale-100 group-data-copied/copy:opacity-100 group-data-copied/copy:blur-[0px]" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>
+    <svg class="scale-30 opacity-0 blur-[3px] group-data-failed/copy:scale-100 group-data-failed/copy:opacity-100 group-data-failed/copy:blur-[0px]" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg>
   </span>
 </button>
+<span class="sr-only" role="status" data-copy-status></span>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-copy-cmd]').forEach((button) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const cmd = button.dataset.copyCmd!;
+    const status = button.nextElementSibling as HTMLElement;
+    const show = (state: 'data-copied' | 'data-failed', message: string) => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      button.setAttribute(state, '');
+      // A status line only speaks when its text changes, so a second copy clears it first.
+      status.textContent = '';
+      requestAnimationFrame(() => (status.textContent = message));
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        button.removeAttribute(state);
+        status.textContent = '';
+      }, 1500);
+    };
     button.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      navigator.clipboard.writeText(cmd).then(() => {
-        button.setAttribute('data-copied', '');
-        button.setAttribute('aria-label', 'Copied');
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          button.removeAttribute('data-copied');
-          button.setAttribute('aria-label', `Copy “${cmd}”`);
-        }, 1500);
-      });
+      (navigator.clipboard?.writeText(cmd) ?? Promise.reject()).then(
+        () => show('data-copied', 'Copied'),
+        () => show('data-failed', 'Couldn’t copy. Select the command to copy it.'),
+      );
     });
   });
 </script>

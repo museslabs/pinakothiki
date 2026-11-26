@@ -24,12 +24,16 @@
   }
 }
 /* The hero rise plays once per session; the <head> script in Base.astro sets
-   data-intro-seen on later loads. The tokens and variants are the Muses site's, so the two
+   data-intro-seen on later loads, and the gallery sets it once you filter, since a card
+   shown again would replay its rise. The tokens and variants are the Muses site's, so the two
    sites read as one family. */
 @custom-variant intro (:root:not([data-intro-seen]) &);
 /* The header drops back in on a page opened from a link clicked with it scrolled away.
    The <head> script in Base.astro sets data-header-in. */
 @custom-variant header-in (:root[data-header-in] &);
+/* The gallery opened from a link with words in it, before its first search lands. An inline
+   script in index.astro sets data-search-pending. */
+@custom-variant search-pending (:root[data-search-pending] &);
 
 /* Docs prose: markdown's bare elements, styled by utilities on the wrapper in Docs.astro,
    like typography's prose-* modifiers without its default look. Each matches inside the

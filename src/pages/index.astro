@@ -35,12 +35,14 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
     <div class="grid grid-cols-[minmax(0,30rem)_minmax(0,1fr)] items-center gap-x-5 gap-y-3 border-t-hairline border-rule-2 pt-6 max-[640px]:grid-cols-[minmax(0,1fr)_auto] max-[640px]:gap-x-3">
       {/* The field is a tinted well like the command wells. Its only visible labels are the
           magnifier and the / key that focuses it. On focus its hairline darkens and a 3px
-          halo appears around it, which is lighter than the site's usual focus ring. */}
+          halo appears around it, which is lighter than the site's usual focus ring. Its text
+          drops to 14px only with a mouse from 760px up: Safari on an iPad, which is as wide,
+          zooms in on any field under 16px when it's focused. */}
       <form class="max-[640px]:col-span-2" role="search" data-search-form>
         <label class="flex h-11 cursor-text items-center gap-2.5 rounded-md bg-paper-2 ps-3.5 pe-2 inset-ring-hairline inset-ring-rule transition-[box-shadow] duration-150 hover:inset-ring-rule-2 has-focus-visible:inset-ring-ink-3/50 has-focus-visible:shadow-[0_0_0_3px_var(--color-rule)]">
           <span class="sr-only">Search the wallpapers</span>
           <svg class="size-[15px] flex-none text-ink-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.25 3.25"/></svg>
-          <input class="min-w-0 flex-1 bg-transparent font-mono text-[16px] text-ink outline-none placeholder:text-ink-3 min-[760px]:text-[14px] [&::-webkit-search-cancel-button]:hidden" type="search" placeholder="a name, a tag, an author" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-keyshortcuts="/" data-1p-ignore data-search />
+          <input class="min-w-0 flex-1 bg-transparent font-mono text-[16px] text-ink outline-none placeholder:text-ink-3 pointer-fine:min-[760px]:text-[14px] [&::-webkit-search-cancel-button]:hidden" type="search" placeholder="a name, a tag, an author" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-keyshortcuts="/" data-1p-ignore data-search />
           <kbd class="grid h-5.5 min-w-5.5 place-items-center rounded-[4px] bg-card px-1 font-mono text-[12px] text-ink-3 shadow-raised pointer-coarse:hidden" aria-hidden="true">/</kbd>
         </label>
       </form>
@@ -49,23 +51,29 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
           phone the count keeps the width of the unfiltered text, aligned right, and a
           filtered count drops the word "wallpapers" to fit, as in "1 of 7". Screen readers
           still hear the whole text. */}
-      <span class="group/count font-mono text-[12.5px] whitespace-nowrap text-ink-3 tabular-nums max-[640px]:col-start-2 max-[640px]:row-start-2 max-[640px]:min-w-(--count-w) max-[640px]:text-end" style={`--count-w:${`${all.length} wallpapers`.length}ch`} aria-live="polite" data-count><span data-count-of></span>{all.length}<span class="max-[640px]:group-data-filtered/count:sr-only"> wallpapers</span></span>
+      <span class="group/count font-mono text-[12.5px] whitespace-nowrap text-ink-3 tabular-nums max-[640px]:col-start-2 max-[640px]:row-start-2 max-[640px]:min-w-(--count-w) max-[640px]:text-end" style={`--count-w:${`${all.length} wallpapers`.length}ch`} aria-live="polite" aria-atomic="true" data-count><span data-count-of></span>{all.length}<span class="max-[640px]:group-data-filtered/count:sr-only"> wallpapers</span></span>
       {/* On a phone the filters would wrap into four rows above the first picture. Instead
           they stay in one row that scrolls sideways. Each edge fades in proportion to how
-          much of the row is hidden past it, as in Command.astro. The row's 4px of padding
-          keeps focus rings inside the scroller's clip. */}
-      <div class="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 max-[640px]:col-span-1 max-[640px]:col-start-1 max-[640px]:row-start-2 max-[640px]:-my-1 max-[640px]:flex-nowrap max-[640px]:overflow-x-auto max-[640px]:overscroll-x-contain max-[640px]:py-1 max-[640px]:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-l,0px),#000_calc(100%-var(--fade-r,0px)),transparent)] max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden" role="group" aria-labelledby="reacts-label" data-reacts>
+          much of the row is hidden past it, as in Command.astro. A scroller clips both ways,
+          so the row's 8px of padding is what keeps the chips' 44px touch hit areas and their
+          focus rings inside it. With less, the clip cuts the hit areas short and the row
+          scrolls up and down by the difference. */}
+      <div class="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 max-[640px]:col-span-1 max-[640px]:col-start-1 max-[640px]:row-start-2 max-[640px]:-my-2 max-[640px]:flex-nowrap max-[640px]:overflow-x-auto max-[640px]:overscroll-x-contain max-[640px]:py-2 max-[640px]:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-l,0px),#000_calc(100%-var(--fade-r,0px)),transparent)] max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden" role="group" aria-labelledby="reacts-label" data-reacts>
         <span class="me-0.5 shrink-0 font-mono text-[12.5px] whitespace-nowrap text-ink-3" id="reacts-label">reacts to</span>
         {features.map((f) => <button class={toggle} type="button" aria-pressed="false" data-feature={f}>{FEATURES[f].replace(/^the /, '')}</button>)}
       </div>
     </div>
 
     {/* Rows sit 40px apart, more than three times the 12px gaps inside a tile, so each name
-        reads as part of the picture above it and not the next row. */}
-    <ul class="mt-10 grid grid-cols-4 gap-x-6 gap-y-10 max-[1100px]:grid-cols-3 max-[760px]:grid-cols-2 max-[480px]:grid-cols-1" data-grid>
+        reads as part of the picture above it and not the next row.
+        A link with words in it (?q=) would show every card until Pagefind answers, then drop
+        the ones that don't match and slide the rest into place. The script below hides the
+        grid before it's drawn, and the first search shows it again. */}
+    <script is:inline>if (new URLSearchParams(location.search).get('q')?.trim()) document.documentElement.setAttribute('data-search-pending', '');</script>
+    <ul class="search-pending:invisible mt-10 grid grid-cols-4 gap-x-6 gap-y-10 max-[1100px]:grid-cols-3 max-[760px]:grid-cols-2 max-[480px]:grid-cols-1" data-grid>
       {all.map((w, i) => <Card w={w} i={i} />)}
     </ul>
-    <p class="py-14 text-pretty text-ink-2" hidden data-empty>No wallpaper matches that. <button class="cursor-pointer text-ink underline decoration-rule-2 underline-offset-[0.2em] [text-decoration-thickness:from-font] hover:decoration-current" type="button" data-clear>Clear the search</button>, or <a href="/submit/">make the first one</a>.</p>
+    <p class="py-14 text-pretty text-ink-2" hidden data-empty>No wallpaper matches that. <button class="cursor-pointer text-ink underline decoration-rule-2 underline-offset-[0.2em] [text-decoration-thickness:from-font] hover:decoration-current" type="button" data-clear>Clear the search and filters</button>, or <a href="/submit/">make the first one</a>.</p>
   </section>
 </Base>
 
@@ -103,7 +111,7 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
   const link = (card: HTMLElement) => card.querySelector<HTMLAnchorElement>('a[href]')!;
 
   let run = 0;
-  async function apply() {
+  async function apply(initial = false) {
     const mine = ++run;
     const q = input.value.trim().toLowerCase();
     let matches: Set<string> | null = null;
@@ -120,6 +128,9 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
       }
     }
     if (mine !== run) return;
+    // A hidden card that shows again restarts its CSS animations, so on the first visit it
+    // would rise again from blank. Filtering ends the intro.
+    if (!initial) document.documentElement.setAttribute('data-intro-seen', '');
     shown = cards.filter((card) => {
       const features = card.dataset.features!.split(' ');
       const show = (!matches || matches.has(card.dataset.url!)) && [...picked].every((f) => features.includes(f));
@@ -208,5 +219,6 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
     reacts.scrollLeft = first.getBoundingClientRect().left - reacts.getBoundingClientRect().left - 24;
     fade();
   }
-  if (input.value || picked.size) apply();
+  // A failed first search shows the grid too, so a link never leaves the gallery blank.
+  if (input.value || picked.size) apply(true).finally(() => document.documentElement.removeAttribute('data-search-pending'));
 </script>
