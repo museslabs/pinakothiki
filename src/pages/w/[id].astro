@@ -76,7 +76,7 @@ const code = 'rounded-[3px] bg-paper-2 px-[0.32em] py-[0.08em] font-mono text-[0
         {w.inputs && (
           <>
             <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">Its commands</h2>
-            <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">It reads {w.inputNames.map((n, i) => <>{i > 0 && (i === w.inputNames.length - 1 ? ' and ' : ', ')}<code class={code}>{n}</code></>)} from commands on your computer. It comes with commands for them, and phonto never turns one on by itself: <code class={code}>phonto settings</code> shows them, and turns on the ones you pick. Without them it still runs, on its defaults.</p>
+            <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">It reads {w.inputNames.map((n, i) => <>{i > 0 && (i === w.inputNames.length - 1 ? ' and ' : ', ')}<code class={code}>{n}</code></>)} from commands on your computer. It comes with commands for {w.inputNames.length === 1 ? 'it' : 'them'}, and phonto never turns one on by itself: <code class={code}>phonto settings</code> shows them, and turns on the ones you pick. Without them it still runs, on its defaults.</p>
             <Command class="mt-5" name={`Set the commands of ${w.id} with`} options={[
               { label: 'edit', cmd: `phonto settings ${w.id} edit` },
               { label: 'see', cmd: `phonto settings ${w.id}` },
