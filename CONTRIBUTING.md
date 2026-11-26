@@ -44,7 +44,7 @@ source = "https://www.shadertoy.com/view/..."
 | `title` | Up to 60 characters. |
 | `author` | Your GitHub username. The page of the wallpaper links to you and shows your avatar. |
 | `summary` | One sentence, up to 160 characters. The card of the wallpaper shows it. |
-| `description` | Optional. Up to 2000 characters, with a blank line between paragraphs. |
+| `description` | Optional. Up to 2000 characters, with a blank line between paragraphs. Put file names, commands and other code in backticks, as in markdown. |
 | `tags` | One to six tags. A tag has up to 24 lowercase letters, digits and dashes. |
 | `license` | An SPDX id from the list under "The rules". |
 | `added` | The day that the wallpaper joins the gallery, as a TOML date. |

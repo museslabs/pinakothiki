@@ -4,7 +4,7 @@ summary = "A shelf of VHS tapes under a TV, as a launcher: click a tape and it g
 description = """
 The room and the TV are a video playing inside the shader, and the tapes are drawn on top. Point at a tape and it slides out of its stack. Click it and it goes into the VCR and runs its action.
 
-Its twelve tapes run the actions tape1 to tape12. Give each one a label and a command with phonto settings, or an [[action]] entry in your phonto configuration. A tape without a label shows its name from the video.
+Its twelve tapes run the actions `tape1` to `tape12`. Give each one a label and a command with `phonto settings`, or an `[[action]]` entry in your phonto configuration. A tape without a label shows its name from the video.
 """
 tags = ["launcher", "retro", "video"]
 license = "GPL-3.0-or-later"

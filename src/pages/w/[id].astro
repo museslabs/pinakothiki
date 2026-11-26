@@ -107,7 +107,8 @@ const code = 'rounded-[3px] bg-paper-2 px-[0.32em] py-[0.08em] font-mono text-[0
           <>
             <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">About it</h2>
             <div class="mt-3 max-w-[62ch] space-y-4 text-pretty text-ink-2">
-              {w.description.map((p) => <p>{p}</p>)}
+              {/* `Backticks` mark code, as in markdown. */}
+              {w.description.map((p) => <p>{p.split('`').map((s, i) => (i % 2 ? <code class={code}>{s}</code> : s))}</p>)}
             </div>
           </>
         )}

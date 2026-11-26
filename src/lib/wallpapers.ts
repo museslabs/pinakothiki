@@ -177,6 +177,8 @@ function read(id: string, problem: (p: string) => void): Wallpaper | null {
     .split(/\n\s*\n/)
     .map((p) => p.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
+  // Backticks mark code on the page, so each needs its pair.
+  if (description.some((p) => p.split('`').length % 2 === 0)) problem('description has a ` without its pair');
   const license = text('license', 40);
   if (license && !LICENSES.has(license)) problem(`license ${license} isn't one the gallery takes (see CONTRIBUTING.md)`);
   const tags = Array.isArray(meta.tags) ? meta.tags : [];
