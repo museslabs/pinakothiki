@@ -30,6 +30,8 @@ const dt = 'text-ink-3';
 const dd = 'text-ink-2';
 const link = 'relative pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-[13.5px]';
 const chip = 'relative inline-block rounded-full bg-paper-2 px-2.5 py-0.5 font-mono text-[12px] text-ink-2 no-underline inset-ring-hairline inset-ring-rule hover:text-terra-ink pointer-coarse:before:absolute pointer-coarse:before:-inset-x-[3px] pointer-coarse:before:-inset-y-[10.5px]';
+// Inline code as the prose of the submit page has it (prose.ts).
+const code = 'rounded-[3px] bg-paper-2 px-[0.32em] py-[0.08em] font-mono text-[0.84em] text-ink';
 ---
 
 <Base title={`${w.title} · Pinakothiki`} description={w.summary} ogImage={{ src: og.src, alt: `${w.title}, a phonto wallpaper` }}>
@@ -71,7 +73,7 @@ const chip = 'relative inline-block rounded-full bg-paper-2 px-2.5 py-0.5 font-m
         {w.inputs && (
           <>
             <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">Its commands</h2>
-            <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">It reads {w.inputNames.map((n, i) => <>{i > 0 && (i === w.inputNames.length - 1 ? ' and ' : ', ')}<code class="font-mono text-[14px]">{n}</code></>)} from commands on your computer. It comes with commands for them, and phonto never turns one on by itself: <code class="font-mono text-[14px]">phonto settings</code> shows them, and turns on the ones you pick. Without them it still runs, on its defaults.</p>
+            <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">It reads {w.inputNames.map((n, i) => <>{i > 0 && (i === w.inputNames.length - 1 ? ' and ' : ', ')}<code class={code}>{n}</code></>)} from commands on your computer. It comes with commands for them, and phonto never turns one on by itself: <code class={code}>phonto settings</code> shows them, and turns on the ones you pick. Without them it still runs, on its defaults.</p>
             <Command class="mt-5" name={`Set the commands of ${w.id} with`} options={[
               { label: 'edit', cmd: `phonto settings ${w.id} edit` },
               { label: 'see', cmd: `phonto settings ${w.id}` },
@@ -92,8 +94,8 @@ const chip = 'relative inline-block rounded-full bg-paper-2 px-2.5 py-0.5 font-m
           <>
             <h2 class="mt-12 text-[22px] font-[420] tracking-[-0.01em]">Its actions</h2>
             <p class="mt-3 max-w-[62ch] text-pretty text-ink-2">A click on it runs {w.actionNames.length === 1 ? 'its action' : `one of its ${w.actionNames.length} actions`}, {w.actionNames.length > 4
-              ? <>from <code class="font-mono text-[14px]">{w.actionNames[0]}</code> to <code class="font-mono text-[14px]">{w.actionNames[w.actionNames.length - 1]}</code></>
-              : w.actionNames.map((n, i) => <>{i > 0 && (i === w.actionNames.length - 1 ? ' and ' : ', ')}<code class="font-mono text-[14px]">{n}</code></>)}. Give each a label and a command:</p>
+              ? <>from <code class={code}>{w.actionNames[0]}</code> to <code class={code}>{w.actionNames[w.actionNames.length - 1]}</code></>
+              : w.actionNames.map((n, i) => <>{i > 0 && (i === w.actionNames.length - 1 ? ' and ' : ', ')}<code class={code}>{n}</code></>)}. Give each a label and a command:</p>
             <Command class="mt-5" name={`Set the actions of ${w.id} with`} options={[
               { label: 'one', cmd: `phonto settings ${w.id} set-action ${w.actionNames[0]} --label Firefox --command firefox` },
               { label: 'edit', cmd: `phonto settings ${w.id} edit` },
