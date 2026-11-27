@@ -27,7 +27,7 @@ const text = [w.id, w.title, w.author, w.summary, ...w.tags, ...w.features.map((
 const cmd = `phonto install ${w.id}`;
 ---
 
-<li class="group @container relative isolate -m-3 flex flex-col rounded-[18px] p-3 transition-[background-color] duration-150 hover:bg-[color-mix(in_oklch,var(--color-paper),var(--color-ink)_5.5%)] motion-safe:intro:animate-rise" style={`--d:${Math.min(i, 8) + 4}`} data-card data-id={w.id} data-url={`/w/${w.id}/`} data-features={w.features.join(' ')} data-text={text}>
+<li class="group @container relative isolate -m-3 flex flex-col rounded-[18px] p-3 transition-[background-color] duration-150 hover:bg-[color-mix(in_oklch,var(--color-paper),var(--color-ink)_5.5%)] motion-safe:intro:animate-rise" style={`--d:${Math.min(i, 6) + 4}`} data-card data-id={w.id} data-url={`/w/${w.id}/`} data-features={w.features.join(' ')} data-text={text}>
   {/* The running wallpaper covers this picture on hover. A pseudo-element draws its outline
       above everything, so the canvas doesn't hide it. The picture comes in sizes up to the
       1280 every preview has, since a one-column phone at 3x needs about 1060. */}
