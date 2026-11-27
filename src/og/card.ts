@@ -27,6 +27,8 @@ const assets = (async () => {
   };
 })();
 
+export const siteCard = { src: '/og.jpg', alt: 'The words “Interactive wallpapers for phonto” over a wallpaper’s preview, beside the Muses lyre' };
+
 type Node = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, ...children: (Node | string)[]): Node => ({ type, props: { style, children } });
 const img = (src: string, style: Record<string, number | string>): Node => ({ type: 'img', props: { src, width: style.width, height: style.height, style } });

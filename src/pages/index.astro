@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import { FEATURES, wallpapers, type Feature } from '../lib/wallpapers';
+import { siteCard } from '../og/card';
 
 const all = wallpapers();
 // Only the filters some wallpaper answers to, in the order FEATURES lists them.
@@ -16,6 +17,7 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
 <Base
   title="Pinakothiki · Interactive wallpapers for phonto"
   description={`A gallery of ${all.length} interactive wallpapers for phonto: shaders that react to the time, your battery, your music, your clicks and anything a command can print. Try any of them with one command.`}
+  ogImage={siteCard}
 >
   {/* The hero says what this is in two lines and how to use it in one. The cards carry the
       commands, so the hero has none. */}
