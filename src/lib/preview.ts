@@ -28,18 +28,25 @@ export async function mountPreview(root: HTMLElement): Promise<PhontoGL | null> 
   const toggle = root.querySelector<HTMLButtonElement>('[data-ph-toggle]')!;
   const status = root.querySelector<HTMLElement>('[data-ph-status]');
   const q = <T extends Element = HTMLInputElement>(name: string) => root.querySelector<T>(`[data-ph-${name}]`);
-  const fail = (e: unknown) => {
+  const fail = (e: unknown, message = e instanceof Error ? e.message : String(e)) => {
     const error = root.querySelector<HTMLElement>('[data-ph-error]')!;
-    error.textContent = e instanceof Error ? e.message : String(e);
+    error.textContent = message;
     error.hidden = false;
     toggle.hidden = true;
     console.error(e);
   };
 
+  let raw: PackSpec;
+  try {
+    raw = await fetchPack(data.spec);
+  } catch (e) {
+    fail(e, 'Couldn’t load this wallpaper. Check your connection and reload the page.');
+    return null;
+  }
   let spec: PackSpec;
   let gl: PhontoGL;
   try {
-    const pack = withOptions(await fetchPack(data.spec), data.options);
+    const pack = withOptions(raw, data.options);
     spec = pack;
     gl = await inTurn(root, () => new PhontoGL(canvas, pack, actions));
   } catch (e) {
