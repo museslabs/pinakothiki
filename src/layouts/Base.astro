@@ -16,6 +16,10 @@ interface Props {
 
 const { title, description, ogImage, notFound } = Astro.props;
 const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site);
+// Only the home page's hero draws upright Greek and Latin italic.
+const literata = Astro.url.pathname === '/'
+  ? [{ subset: 'latin' }, { subset: 'greek' }]
+  : [{ subset: 'latin', style: 'normal' }, { subset: 'greek', style: 'italic' }];
 ---
 
 <!doctype html>
@@ -39,7 +43,7 @@ const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site)
   <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'}>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <Font cssVariable="--font-literata" preload={[{ subset: 'latin' }, { subset: 'greek' }]} />
+  <Font cssVariable="--font-literata" preload={literata} />
   <Font cssVariable="--font-dm-mono" preload={[{ subset: 'latin' }]} />
   <script is:inline>
     // Theme: 'light' or 'dark' once picked with the header toggle, otherwise the system's.
