@@ -91,7 +91,8 @@ const toggle = 'relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-m
         if (q.trim() || picked) document.documentElement.setAttribute('data-search-pending', '');
       }
     </script>
-    <ul class="search-pending:invisible mt-10 grid grid-cols-2 gap-x-10 gap-y-8 max-[640px]:grid-cols-1" data-grid>
+    <ul class="search-pending:invisible relative mt-10 grid grid-cols-2 gap-x-10 gap-y-8 max-[640px]:grid-cols-1" data-grid>
+      <li class="absolute start-0 top-0 hidden items-center gap-2 font-mono text-[12.5px] text-ink-3 transition-opacity starting:opacity-0 search-pending:visible search-pending:flex" role="status" data-search-wait><span class="size-2.5 rounded-full border-[1.5px] border-rule-2 border-t-ink-3 motion-safe:animate-spin" aria-hidden="true"></span>searching…</li>
       {all.map((w, i) => <Card w={w} i={i} />)}
     </ul>
     {/* The script below sets the empty state's height to one row of cards, so the page
