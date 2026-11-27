@@ -1,6 +1,6 @@
 # Submitting a wallpaper
 
-A wallpaper joins Pinakothiki with a pull request to this repository. There are no accounts and no uploads, and we review each wallpaper like code. After we merge it, the wallpaper gets its own page, and anyone can run it with `phonto pinakothiki:<id>`.
+A wallpaper joins Pinakothiki with a pull request to [this repository](https://github.com/museslabs/pinakothiki). There are no accounts and no uploads, and we review each wallpaper like code. After we merge it, the wallpaper gets its own page, and anyone can run it with `phonto pinakothiki:<id>`.
 
 ## 1. Make the wallpaper
 
