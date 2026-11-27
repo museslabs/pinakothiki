@@ -31,7 +31,7 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: 'DM Mono',
       cssVariable: '--font-dm-mono',
-      weights: [400, 500],
+      weights: [400],
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
