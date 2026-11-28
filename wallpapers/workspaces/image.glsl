@@ -595,7 +595,15 @@ float sailor(vec2 p, out vec3 c) {
 
 // The distance to a convex polygon of six corners, given counterclockwise.
 float sdHexagon(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d, vec2 e, vec2 f) {
-    vec2 v[6] = vec2[6](a, b, c, d, e, f);
+    // Filled a corner at a time: Mali's compiler refuses the constructor
+    // vec2[6](...) with "no default precision defined for variable".
+    highp vec2 v[6];
+    v[0] = a;
+    v[1] = b;
+    v[2] = c;
+    v[3] = d;
+    v[4] = e;
+    v[5] = f;
     float dist = dot(p - v[0], p - v[0]);
     float inside = 1.0;
     for (int i = 0; i < 6; i++) {
