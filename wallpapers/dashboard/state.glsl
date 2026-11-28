@@ -80,6 +80,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     s3.y = fract(s3.y + dt * (0.05 + 0.9 * clamp(s0.z, 0.0, 1.2)));
     s3.z = fract(s3.z + dt * 0.45);
 
-    vec4 s[6] = vec4[6](s0, s1, s2, s3, s4, s5);
+    // Filled a slot at a time: Mali's compiler refuses the constructor
+    // vec4[6](...) with "no default precision defined for variable".
+    highp vec4 s[6];
+    s[0] = s0;
+    s[1] = s1;
+    s[2] = s2;
+    s[3] = s3;
+    s[4] = s4;
+    s[5] = s5;
     fragColor = s[clamp(i, 0, 5)];
 }
