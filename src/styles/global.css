@@ -122,16 +122,11 @@
   --default-transition-duration: 150ms;
   --default-transition-timing-function: ease-out;
 
-  /* --d is the row's place in the stagger, set inline. */
-  --animate-rise: rise 640ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--d, 0) * 70ms) both;
   --animate-click-ping: click-ping 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
   --animate-click-fade: click-fade 200ms ease forwards;
   /* The header's own height, at the duration and curve of an entry's running head. */
   --animate-drop-in: drop-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
 
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(10px); }
-  }
   @keyframes click-ping {
     from { transform: scale(0.5); opacity: 1; }
     to { transform: scale(1.5); opacity: 0; }
@@ -142,6 +137,16 @@
   }
   @keyframes drop-in {
     from { opacity: 0; transform: translateY(-100%); }
+  }
+}
+
+/* --d is the row's place in the stagger, set inline. In @theme it would resolve once, on
+   :root, to 0, so every row would rise at once. */
+@theme inline {
+  --animate-rise: rise 640ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--d, 0) * 40ms) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
   }
 }
 

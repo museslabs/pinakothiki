@@ -4,9 +4,10 @@
 import Base from '../layouts/Base.astro';
 import { Content } from '../../CONTRIBUTING.md';
 import { prose } from '../lib/prose';
+import { siteCard } from '../og/card';
 ---
 
-<Base title="Submit a wallpaper · Pinakothiki" description="Wallpapers join Pinakothiki with a pull request on GitHub. How to make one, describe it, check it, and send it.">
+<Base title="Submit a wallpaper · Pinakothiki" description="Wallpapers join Pinakothiki with a pull request on GitHub. How to make one, describe it, check it, and send it." ogImage={siteCard}>
   <div class="page-wrap">
   <article class:list={['max-w-[780px] pt-14 pb-24 max-[760px]:pt-8 [&>h1]:text-[clamp(28px,3.4vw,40px)] [&>h1]:leading-[1.15] [&>h1]:font-normal [&>h1]:tracking-[-0.015em] [&>h1]:text-ink [&>h1+p]:text-[19px] [&>h1+p]:leading-[1.5] [&>h1+p]:mt-5 [&_a]:text-ink', prose]}>
     <Content />
